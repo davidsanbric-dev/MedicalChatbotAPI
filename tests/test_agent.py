@@ -3,10 +3,9 @@
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from app.domain.passages import Passage
+from app.domain import Passage
 from app.schemas import ChatRequest
-from app.services import agent
-from app.services.agent import AgentService
+from app.services import AgentService, agent
 from tests.conftest import StubRetrievalService
 
 

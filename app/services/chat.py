@@ -18,11 +18,11 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 
 from app.core.llm import llm, model_name_of, text_of, unwrap_json_answer
 from app.core.prompts import ANSWER_PROMPT, REPHRASE_PROMPT, answer_context
-from app.domain.passages import Passage
-from app.repositories.chat_history import ChatHistoryRepository
+from app.domain import Passage
+from app.repositories import ChatHistoryRepository
 from app.schemas import ChatEvent, ChatRequest, ChatResponse
+from app.services import RetrievalService
 from app.services.base import ConversationService
-from app.services.retrieval import RetrievalService
 
 logger = logging.getLogger(__name__)
 

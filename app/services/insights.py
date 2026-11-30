@@ -1,7 +1,7 @@
 """Dataset insights from processed_data, shown live on https://medicalchatbot.demos.davieldev.com/api"""
 
-from app.domain import symptoms
-from app.repositories.processed_data import ProcessedDataRepository
+from app.domain import most_shared
+from app.repositories import ProcessedDataRepository
 
 
 class InsightsService:
@@ -13,4 +13,4 @@ class InsightsService:
 
     def top_symptoms(self, limit: int) -> list[tuple[str, int]]:
         """The symptoms listed by the most conditions, as (symptom, conditions); ties alphabetically."""
-        return symptoms.most_shared(self.processed_data_repository.symptom_blocks(), limit)
+        return most_shared(self.processed_data_repository.symptom_blocks(), limit)

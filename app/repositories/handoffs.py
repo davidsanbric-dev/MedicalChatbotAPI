@@ -1,7 +1,7 @@
 """handoff_requests: conversations the agent escalated to a human."""
 
 from app.core.models import HandoffRequest
-from app.domain.handoff import Handoff
+from app.domain import Handoff
 from app.repositories.base import BaseRepository
 
 

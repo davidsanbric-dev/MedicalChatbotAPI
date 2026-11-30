@@ -2,10 +2,7 @@
 
 import pytest
 
-from app.domain.handoff import Handoff, Urgency
-from app.domain.passages import TOP_N, Passage, select_relevant
-from app.domain.symptoms import most_shared
-from app.domain.triage import emergency_advice, is_emergency
+from app.domain import TOP_N, Handoff, Passage, Urgency, emergency_advice, is_emergency, most_shared, select_relevant
 
 
 @pytest.mark.parametrize(

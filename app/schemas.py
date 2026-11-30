@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal, TypedDict
 
 from pydantic import BaseModel, StringConstraints
 
-from app.domain.handoff import Urgency
+from app.domain import Urgency
 
 # --- Requests ---
 

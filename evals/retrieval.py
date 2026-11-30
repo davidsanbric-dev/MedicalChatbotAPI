@@ -22,9 +22,8 @@ from datetime import date
 from pathlib import Path
 
 from app.dependencies import get_retrieval_service
-from app.domain.passages import RELEVANCE_THRESHOLD, TOP_N, Passage, select_relevant
-from app.repositories.documents import DocumentRepository
-from app.repositories.processed_data import ProcessedDataRepository
+from app.domain import RELEVANCE_THRESHOLD, TOP_N, Passage, select_relevant
+from app.repositories import DocumentRepository, ProcessedDataRepository
 from evals.metrics import hit_rate, precision, recall, reciprocal_rank
 
 HERE = Path(__file__).parent

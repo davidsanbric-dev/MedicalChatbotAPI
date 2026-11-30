@@ -8,13 +8,11 @@ from app.core import prompts
 from app.core.exceptions import GENERIC_MESSAGE, RetrievalError
 from app.core.llm import unwrap_json_answer
 from app.dependencies import get_chat_service, get_insights_service
-from app.domain.passages import Passage
+from app.domain import Passage
 from app.main import app
-from app.repositories.documents import Candidate
+from app.repositories import Candidate
 from app.schemas import ChatRequest
-from app.services import retrieval
-from app.services.chat import ChatService
-from app.services.retrieval import RetrievalService
+from app.services import ChatService, RetrievalService, retrieval
 from tests.conftest import StubRetrievalService
 
 
