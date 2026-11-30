@@ -54,7 +54,7 @@ flowchart LR
 | --- | --- |
 | 1 · Safety check first | `is_emergency()` in [`app/domain/triage.py`](app/domain/triage.py), checked in `AgentService.stream()` before the model is asked |
 | 2 · The AI picks a tool | `AgentService._run_tool_loop()` in [`app/services/agent.py`](app/services/agent.py); `with_tools()` in [`app/core/llm.py`](app/core/llm.py) gives the model the tool schemas |
-| 3 · The tool does the work | `AgentTools.run()`: each tool is an `AgentTools` method, and its docstring is the description the model reads |
+| 3 · The tool does the work | `AgentTools.run()` in [`app/services/agent_tools.py`](app/services/agent_tools.py): each tool is an `AgentTools` method, and its docstring is the description the model reads |
 | 4 · Read it, then answer | the same loop: the result goes back as a tool message and the model is asked again, at most `MAX_STEPS` = 4 times |
 
 | Tool | What it does |
@@ -63,7 +63,7 @@ flowchart LR
 | `list_conditions` | The conditions the knowledge base covers. Also sent whole to the frontend as a `conditions` event, which lists them under the answer; the model only introduces the list |
 | `request_human_handoff` | Opens a `handoff_requests` row (urgency `routine`, `urgent` or `emergency`), the stand-in for a CRM or help-desk ticket |
 
-Guardrails: emergency wording in English or Spanish (chest pain, can't breathe, suicide…) escalates before the model is asked, so a model mistake cannot miss it, and the fixed safety advice comes back in the same language; tool arguments are validated by their schemas, and a failing tool returns an error the model can react to instead of ending the turn. The prompt forbids diagnoses, prescriptions and dosages. Code: [`app/services/agent.py`](app/services/agent.py), with the emergency wording in [`app/domain/triage.py`](app/domain/triage.py) and the handoff in [`app/domain/handoff.py`](app/domain/handoff.py); tests with a scripted model in [`tests/test_agent.py`](tests/test_agent.py).
+Guardrails: emergency wording in English or Spanish (chest pain, can't breathe, suicide…) escalates before the model is asked, so a model mistake cannot miss it, and the fixed safety advice comes back in the same language; tool arguments are validated by their schemas, and a failing tool returns an error the model can react to instead of ending the turn. The prompt forbids diagnoses, prescriptions and dosages. Code: [`app/services/agent.py`](app/services/agent.py) and its tools in [`app/services/agent_tools.py`](app/services/agent_tools.py), with the emergency wording in [`app/domain/triage.py`](app/domain/triage.py) and the handoff in [`app/domain/handoff.py`](app/domain/handoff.py); tests with a scripted model in [`tests/test_agent.py`](tests/test_agent.py).
 
 ## Evaluation
 

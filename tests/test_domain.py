@@ -2,7 +2,17 @@
 
 import pytest
 
-from app.domain import TOP_N, Handoff, Passage, Urgency, emergency_advice, is_emergency, most_shared, select_relevant
+from app.domain import (
+    TOP_N,
+    Handoff,
+    Passage,
+    Turn,
+    Urgency,
+    emergency_advice,
+    is_emergency,
+    most_shared,
+    select_relevant,
+)
 
 
 @pytest.mark.parametrize(
@@ -68,3 +78,21 @@ def test_symptoms_are_ranked_by_how_many_conditions_list_them():
     ]
     assert most_shared(blocks, limit=10) == [("Cough", 2), ("Fever", 1), ("Rash", 1)]
     assert most_shared(blocks, limit=1) == [("Cough", 2)]
+
+
+def test_a_turn_keeps_each_source_condition_once_in_the_order_found():
+    turn = Turn("s", "acne?")
+    turn.add_sources([Passage("a", 0.9, 1.0, "Acne"), Passage("b", 0.8, 1.0, "Rosacea"), Passage("c", 0.7, 1.0, "Acne")])
+    turn.add_sources([Passage("d", 0.6, 1.0), Passage("e", 0.5, 1.0, "Eczema"), Passage("f", 0.4, 1.0, "Rosacea")])
+    assert turn.sources == ["Acne", "Rosacea", "Eczema"]  # passages without a condition are skipped
+
+
+@pytest.mark.parametrize("conditions", [None, []])  # list_conditions didn't run, or returned nothing
+def test_a_turns_memory_is_its_answer_when_no_conditions_were_listed(conditions):
+    turn = Turn("s", "acne?", answer="Acne is a skin condition.", conditions=conditions)
+    assert turn.memory == "Acne is a skin condition."
+
+
+def test_a_turns_memory_keeps_the_listed_conditions_for_follow_ups():
+    turn = Turn("s", "what do you cover?", answer="Here they are:", conditions=["Acne", "Asthma"])
+    assert turn.memory == "Here they are:\n\nAcne, Asthma"

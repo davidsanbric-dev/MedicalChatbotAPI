@@ -18,7 +18,7 @@ Guardrails around the loop:
     - Emergency wording (app/domain/triage.py) is caught before the model is asked: it opens
       an "emergency" handoff and returns fixed safety advice, so a model mistake can't miss it.
     - Tool arguments are validated by each tool's schema; a failing tool returns an error
-      message to the model instead of ending the turn.
+      message to the model instead of ending the turn. The tools are in app/services/agent_tools.py.
     - MAX_STEPS bounds the cost and latency of a model that keeps calling tools.
 
 Events (AgentEvent in app/schemas.py), in the style of the chat stream:
@@ -32,133 +32,25 @@ Events (AgentEvent in app/schemas.py), in the style of the chat stream:
 import asyncio
 import logging
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field
 
-from langchain_core.messages import (
-    AIMessage,
-    BaseMessage,
-    HumanMessage,
-    SystemMessage,
-    ToolCall,
-    ToolMessage,
-)
-from langchain_core.tools import BaseTool, StructuredTool
-from pydantic import BaseModel, Field
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 
 from app.core.llm import model_name_of, text_of, unwrap_json_answer, with_tools
-from app.core.prompts import AGENT_SYSTEM_PROMPT, search_results
-from app.domain import Handoff, Passage, Urgency, emergency_advice, is_emergency
+from app.core.prompts import AGENT_SYSTEM_PROMPT
+from app.domain import Handoff, Turn, emergency_advice, is_emergency
 from app.repositories import ChatHistoryRepository, HandoffRepository
 from app.schemas import AgentEvent, AgentResponse, ChatRequest, HandoffEvent
 from app.services import InsightsService, RetrievalService
+from app.services.agent_tools import LIST_CONDITIONS, AgentTools
 from app.services.base import ConversationService
 
 logger = logging.getLogger(__name__)
 
 MAX_STEPS = 4  # model calls per turn
-LIST_CONDITIONS = "list_conditions"  # the tool whose result the frontend shows as a list
 
 STEP_LIMIT_ANSWER = (
     "I couldn't finish answering that. Please rephrase your question, or ask me to connect you with a person."
 )
-
-
-class SearchArgs(BaseModel):
-    query: str = Field(min_length=2, max_length=300, description="A short search query in English.")
-
-
-class HandoffArgs(BaseModel):
-    reason: str = Field(min_length=3, max_length=500, description="Why a human is needed, in one sentence.")
-    urgency: Urgency = Field(
-        description='"emergency" for life-threatening signs, "urgent" for care needed today, else "routine".'
-    )
-
-
-@dataclass
-class Turn:
-    """One visitor message and what the agent did about it. The tools fill it in as they run;
-    the answer, its sources and the handoff are then read from it."""
-
-    session_id: str
-    message: str
-    answer: str = ""
-    sources: list[str] = field(default_factory=list)  # conditions the answer drew on
-    handoff: Handoff | None = None
-    conditions: list[str] | None = None  # what list_conditions returned, if it ran
-
-    @property
-    def memory(self) -> str:
-        """The answer as the conversation history keeps it: with the listed conditions, so a
-        follow-up like "tell me about the first one" still knows what was shown."""
-        if self.conditions is None:
-            return self.answer
-        return f"{self.answer}\n\n{', '.join(self.conditions)}"
-
-    def add_sources(self, passages: list[Passage]) -> None:
-        """Remember the conditions these passages came from, once each, in the order found."""
-        for passage in passages:
-            if passage.condition and passage.condition not in self.sources:
-                self.sources.append(passage.condition)
-
-
-class AgentTools:
-    """The tools the model may call during one turn. Each tool is a method whose docstring is
-    the description the model reads; what a tool does is also recorded on the turn."""
-
-    def __init__(
-        self,
-        turn: Turn,
-        retrieval_service: RetrievalService,
-        insights_service: InsightsService,
-        handoff_repository: HandoffRepository,
-    ) -> None:
-        self.turn = turn
-        self.retrieval_service = retrieval_service
-        self.insights_service = insights_service
-        self.handoff_repository = handoff_repository
-        self.for_model: list[BaseTool] = [
-            StructuredTool.from_function(self.search_knowledge_base, args_schema=SearchArgs),
-            StructuredTool.from_function(self.list_conditions),
-            StructuredTool.from_function(self.request_human_handoff, args_schema=HandoffArgs),
-        ]
-        self._by_name = {tool.name: tool for tool in self.for_model}
-
-    def search_knowledge_base(self, query: str) -> str:
-        """Search the medical knowledge base for passages about symptoms, causes and treatments."""
-        passages = self.retrieval_service.search(query)
-        self.turn.add_sources(passages)
-        return search_results(passages)
-
-    def list_conditions(self) -> str:
-        """Show the visitor the list of conditions the knowledge base covers."""
-        self.turn.conditions = self.insights_service.condition_names()
-        return (
-            f"The visitor now sees these {len(self.turn.conditions)} conditions as a list under your answer, "
-            f"so don't repeat them: {', '.join(self.turn.conditions)}."
-        )
-
-    def request_human_handoff(self, reason: str, urgency: Urgency) -> str:
-        """Hand the conversation to a human from the care team."""
-        handoff = Handoff(self.turn.session_id, Urgency(urgency), reason, self.turn.message)
-        self.handoff_repository.add(handoff)
-        self.turn.handoff = handoff
-        return f"Handoff request #{handoff.reference} opened with urgency {handoff.urgency}. A person from the care team will follow up."
-
-    async def run(self, call: ToolCall) -> ToolMessage:
-        """Run one tool call and return its result as the tool message the model reads next."""
-        return ToolMessage(await self._result_of(call), tool_call_id=call["id"], name=call["name"])
-
-    async def _result_of(self, call: ToolCall) -> str:
-        """The tool's text result; any failure goes back to the model as text it can react to."""
-        tool = self._by_name.get(call["name"])
-        if tool is None:
-            return f"Error: there is no tool named {call['name']!r}."
-        try:
-            # Tools hit the database and the ONNX models: off the event loop, like the chat's retrieval.
-            return await asyncio.to_thread(tool.invoke, call["args"])
-        except Exception as error:
-            logger.warning("Tool %s failed: %s", call["name"], error)
-            return f"Error: the tool {call['name']} failed ({type(error).__name__}). Try different arguments or answer without it."
 
 
 class AgentService(ConversationService[AgentEvent, AgentResponse]):
@@ -221,7 +113,7 @@ class AgentService(ConversationService[AgentEvent, AgentResponse]):
                 messages.append(await tools.run(call))
                 if turn.handoff is not None and turn.handoff is not handoff_before:  # the tool opened one
                     yield _handoff_event(turn.handoff)
-                if call["name"] == LIST_CONDITIONS and turn.conditions is not None:
+                if call["name"] == LIST_CONDITIONS and turn.conditions:  # an empty list has nothing to show
                     yield {"conditions": turn.conditions}
 
         logger.warning("Agent hit the %d-step limit for session %s", MAX_STEPS, turn.session_id)

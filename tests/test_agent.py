@@ -36,8 +36,11 @@ class ListHandoffRepository:
 
 
 class StubInsightsService:
+    def __init__(self, names=("Acne", "Asthma")):
+        self.names = list(names)
+
     def condition_names(self):
-        return ["Acne", "Asthma"]
+        return self.names
 
 
 @pytest.fixture
@@ -146,6 +149,20 @@ async def test_the_listed_conditions_go_to_the_frontend_whole_and_the_model_intr
     assert "don't repeat them" in model.calls[1][-1].content  # the model is told the visitor sees the list
     # The history keeps the names, so a follow-up about "the first one" has them.
     assert service.chat_history("s").messages[-1].content.endswith("Acne, Asthma")
+
+
+@pytest.mark.anyio
+async def test_an_empty_conditions_list_is_not_sent_to_the_frontend(monkeypatch, service):
+    model = ScriptedModel(tool_call("list_conditions", {}), AIMessage("I couldn't load the list right now."))
+    use_model(monkeypatch, model)
+    service.insights_service = StubInsightsService([])
+
+    result = await service.reply(ChatRequest(query="What can you help me with?", session_id="s"))
+
+    assert result.conditions is None
+    assert "unavailable" in model.calls[1][-1].content  # the model isn't told the visitor sees a list
+    assert result.response == "I couldn't load the list right now."
+    assert service.chat_history("s").messages[-1].content == "I couldn't load the list right now."
 
 
 @pytest.mark.anyio
