@@ -4,7 +4,7 @@ how passages are written into each."""
 
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from app.domain.passages import Passage
+from app.domain import Passage
 
 NO_CONTEXT = "No relevant information found in the knowledge base for this query."
 NO_SEARCH_RESULTS = "No relevant passages found for this query."

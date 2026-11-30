@@ -10,14 +10,8 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.repositories.chat_history import ChatHistoryRepository
-from app.repositories.documents import DocumentRepository
-from app.repositories.handoffs import HandoffRepository
-from app.repositories.processed_data import ProcessedDataRepository
-from app.services.agent import AgentService
-from app.services.chat import ChatService
-from app.services.insights import InsightsService
-from app.services.retrieval import RetrievalService
+from app.repositories import ChatHistoryRepository, DocumentRepository, HandoffRepository, ProcessedDataRepository
+from app.services import AgentService, ChatService, InsightsService, RetrievalService
 
 
 @cache

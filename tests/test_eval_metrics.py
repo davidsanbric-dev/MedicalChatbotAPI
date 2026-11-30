@@ -1,4 +1,4 @@
-from app.domain.passages import Passage
+from app.domain import Passage
 from evals.metrics import hit_rate, precision, recall, reciprocal_rank
 from evals.retrieval import stages
 

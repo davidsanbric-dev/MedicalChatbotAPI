@@ -9,8 +9,8 @@ import logging
 
 from app.core.embedding import embed_query, relevance_scores
 from app.core.exceptions import RetrievalError
-from app.domain.passages import RELEVANCE_THRESHOLD, Passage, select_relevant
-from app.repositories.documents import DocumentRepository
+from app.domain import RELEVANCE_THRESHOLD, Passage, select_relevant
+from app.repositories import DocumentRepository
 
 logger = logging.getLogger(__name__)
 

@@ -47,15 +47,11 @@ from pydantic import BaseModel, Field
 
 from app.core.llm import model_name_of, text_of, unwrap_json_answer, with_tools
 from app.core.prompts import AGENT_SYSTEM_PROMPT, search_results
-from app.domain.handoff import Handoff, Urgency
-from app.domain.passages import Passage
-from app.domain.triage import emergency_advice, is_emergency
-from app.repositories.chat_history import ChatHistoryRepository
-from app.repositories.handoffs import HandoffRepository
+from app.domain import Handoff, Passage, Urgency, emergency_advice, is_emergency
+from app.repositories import ChatHistoryRepository, HandoffRepository
 from app.schemas import AgentEvent, AgentResponse, ChatRequest, HandoffEvent
+from app.services import InsightsService, RetrievalService
 from app.services.base import ConversationService
-from app.services.insights import InsightsService
-from app.services.retrieval import RetrievalService
 
 logger = logging.getLogger(__name__)
 
@@ -235,14 +231,15 @@ class AgentService(ConversationService[AgentEvent, AgentResponse]):
         return AgentResponse(response="", sources=[], tools=[])
 
     def _add_to_response(self, response: AgentResponse, event: AgentEvent) -> None:
-        if "tool" in event:
-            response.tools.append({"name": event["tool"], "args": event["args"]})
-        elif "handoff" in event:
-            response.handoff = event["handoff"]
-        elif "conditions" in event:
-            response.conditions = event["conditions"]
-        elif "answer" in event:
-            response.response, response.sources = event["answer"], event["sources"]
+        match event:
+            case {"tool": name, "args": args}:
+                response.tools.append({"name": name, "args": args})
+            case {"handoff": handoff}:
+                response.handoff = handoff
+            case {"conditions": conditions}:
+                response.conditions = conditions
+            case {"answer": answer, "sources": sources}:
+                response.response, response.sources = answer, sources
 
 
 def _handoff_event(handoff: Handoff) -> HandoffEvent:

@@ -8,7 +8,7 @@ stream collected into one response, so the steps of a turn are written only once
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 
-from app.repositories.chat_history import ChatHistoryRepository, PostgresChatHistory
+from app.repositories import ChatHistoryRepository, PostgresChatHistory
 from app.schemas import ChatRequest
 
 

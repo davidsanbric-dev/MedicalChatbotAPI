@@ -23,9 +23,8 @@ from pathlib import Path
 from app.core.config import GEMINI_MODEL, OPENROUTER_API_KEY, OPENROUTER_MODEL
 from app.core.database import prepare_database
 from app.dependencies import get_agent_service
-from app.domain.triage import is_emergency
-from app.repositories.chat_history import ChatHistoryRepository
-from app.repositories.handoffs import HandoffRepository
+from app.domain import is_emergency
+from app.repositories import ChatHistoryRepository, HandoffRepository
 from app.schemas import ChatRequest
 
 HERE = Path(__file__).parent
