@@ -9,6 +9,11 @@ chooses the steps. One turn is a loop:
     2. If it asks for tools, run them and send back their results (tool messages).
     3. Repeat until it answers in plain text, at most MAX_STEPS model calls.
 
+Each model call is streamed: while a reply has no tool calls, its text goes out as "token"
+events, so the final answer appears as it is written. A model may write a sentence before
+it asks for a tool ("Let me look that up"); that text is streamed too, and the "tool" event
+that follows tells the frontend to drop it, since it isn't the answer.
+
 The conditions list_conditions returns also go to the frontend as data (a "conditions"
 event), which shows them all under the answer: the model only introduces the list, since
 retyping 76 names it paraphrased them and sometimes added conditions the knowledge base
@@ -26,6 +31,7 @@ Events (AgentEvent in app/schemas.py), in the style of the chat stream:
     {"handoff": {"id", "reference", "urgency",    a human handoff was opened: the
                  "reason", "opened_at"}}          handoff_requests row it saved
     {"conditions": [str]}                         the conditions list_conditions returned
+    {"token": str}                                the next piece of the model's reply
     {"answer": str, "sources": [{"name", "url"}]} the final answer and the condition pages it used
 """
 
@@ -34,7 +40,7 @@ import logging
 from collections.abc import AsyncIterator
 from dataclasses import asdict
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage, HumanMessage, SystemMessage
 
 from app.core.llm import model_name_of, text_of, unwrap_json_answer, with_tools
 from app.core.prompts import AGENT_SYSTEM_PROMPT
@@ -102,11 +108,18 @@ class AgentService(ConversationService[AgentEvent, AgentResponse]):
         messages: list[BaseMessage] = [SystemMessage(AGENT_SYSTEM_PROMPT), *history, HumanMessage(turn.message)]
 
         for step in range(1, MAX_STEPS + 1):
-            response = await model.ainvoke(messages)
+            response, model_used = AIMessageChunk(""), "unknown"
+            async for chunk in model.astream(messages):
+                response += chunk
+                if (name := model_name_of(chunk)) != "unknown":
+                    model_used = name
+                # Once a tool call starts, the rest of this reply isn't the answer.
+                if not response.tool_call_chunks and (token := text_of(chunk.content)):
+                    yield {"token": token}
             messages.append(response)
             if not response.tool_calls:
                 turn.answer = unwrap_json_answer(text_of(response.content).strip())
-                logger.info("Agent answered after %d step(s) [model=%s]", step, model_name_of(response))
+                logger.info("Agent answered after %d step(s) [model=%s]", step, model_used)
                 return
             for call in response.tool_calls:
                 yield {"tool": call["name"], "args": call["args"]}
