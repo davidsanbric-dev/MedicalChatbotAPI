@@ -6,6 +6,7 @@ from app.domain import (
     TOP_N,
     Handoff,
     Passage,
+    Source,
     Turn,
     Urgency,
     emergency_advice,
@@ -80,11 +81,13 @@ def test_symptoms_are_ranked_by_how_many_conditions_list_them():
     assert most_shared(blocks, limit=1) == [("Cough", 2)]
 
 
-def test_a_turn_keeps_each_source_condition_once_in_the_order_found():
+def test_a_turn_keeps_each_source_page_once_in_the_order_found():
+    acne, rosacea = "https://example.com/acne", "https://example.com/rosacea"
     turn = Turn("s", "acne?")
-    turn.add_sources([Passage("a", 0.9, 1.0, "Acne"), Passage("b", 0.8, 1.0, "Rosacea"), Passage("c", 0.7, 1.0, "Acne")])
-    turn.add_sources([Passage("d", 0.6, 1.0), Passage("e", 0.5, 1.0, "Eczema"), Passage("f", 0.4, 1.0, "Rosacea")])
-    assert turn.sources == ["Acne", "Rosacea", "Eczema"]  # passages without a condition are skipped
+    turn.add_sources([Passage("a", 0.9, 1.0, "Acne", acne), Passage("b", 0.8, 1.0, "Rosacea", rosacea), Passage("c", 0.7, 1.0, "Acne", acne)])
+    turn.add_sources([Passage("d", 0.6, 1.0), Passage("e", 0.5, 1.0, "Eczema"), Passage("f", 0.4, 1.0, "Rosacea", rosacea)])
+    # Passages without a condition are skipped; a page without a saved address keeps url=None.
+    assert turn.sources == [Source("Acne", acne), Source("Rosacea", rosacea), Source("Eczema")]
 
 
 @pytest.mark.parametrize("conditions", [None, []])  # list_conditions didn't run, or returned nothing

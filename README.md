@@ -115,7 +115,7 @@ To develop with auto-reload, run `make api`: it starts only Postgres in Docker a
 | --- | --- |
 | `POST /chat/stream` | Server-Sent Events: `{"stage": …}`, `{"token": …}`, then `{"answer": …}`, or `{"error": …}` |
 | `POST /chat/` | `{"response": …}`, the same pipeline without streaming |
-| `POST /agent/stream` | Server-Sent Events: `{"tool": …, "args": …}` per tool call, `{"handoff": {"id", "reference", "urgency", "reason", "opened_at"}}` (the saved `handoff_requests` row) when one is opened, `{"conditions": […]}` after `list_conditions`, then `{"answer": …, "sources": […]}` |
+| `POST /agent/stream` | Server-Sent Events: `{"tool": …, "args": …}` per tool call, `{"handoff": {"id", "reference", "urgency", "reason", "opened_at"}}` (the saved `handoff_requests` row) when one is opened, `{"conditions": […]}` after `list_conditions`, then `{"answer": …, "sources": [{"name", "url"}, …]}` (each condition page the answer drew on) |
 | `POST /agent/` | `{"response", "sources", "tools", "handoff", "conditions"}`, the same agent without streaming |
 | `GET /insights/condition-names` | Every condition name |
 | `GET /insights/top-symptoms?top_n=10` | `[symptom, number of conditions]` pairs (`top_n` from 1 to 100) |

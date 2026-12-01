@@ -38,7 +38,7 @@ class RetrievalService:
             raise RetrievalError("Couldn't search the knowledge base. Please try again in a moment.") from error
 
         passages = [
-            Passage(candidate.content, candidate.similarity or 0.0, score, candidate.condition)
+            Passage(candidate.content, candidate.similarity or 0.0, score, candidate.condition, candidate.url)
             for candidate, score in zip(candidates, scores, strict=True)
         ]
         return sorted(passages, key=lambda passage: passage.relevance, reverse=True)

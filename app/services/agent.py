@@ -26,12 +26,13 @@ Events (AgentEvent in app/schemas.py), in the style of the chat stream:
     {"handoff": {"id", "reference", "urgency",    a human handoff was opened: the
                  "reason", "opened_at"}}          handoff_requests row it saved
     {"conditions": [str]}                         the conditions list_conditions returned
-    {"answer": str, "sources": [str]}             the final answer and the conditions it used
+    {"answer": str, "sources": [{"name", "url"}]} the final answer and the condition pages it used
 """
 
 import asyncio
 import logging
 from collections.abc import AsyncIterator
+from dataclasses import asdict
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 
@@ -81,7 +82,7 @@ class AgentService(ConversationService[AgentEvent, AgentResponse]):
         # Only the visitor's message and the final answer are kept: the next turn needs the
         # conversation, not this turn's tool traffic.
         await chat_history.aadd_messages([HumanMessage(request.query), AIMessage(turn.memory)])
-        yield {"answer": turn.answer, "sources": turn.sources}
+        yield {"answer": turn.answer, "sources": [asdict(source) for source in turn.sources]}
 
     async def _escalate_emergency(self, turn: Turn) -> AsyncIterator[AgentEvent]:
         """Open an emergency handoff and answer with fixed safety advice, without asking the model."""

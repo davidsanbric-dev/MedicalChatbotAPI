@@ -36,6 +36,13 @@ class HandoffTicket(TypedDict):
     opened_at: str  # ISO 8601, UTC
 
 
+class ConditionSource(TypedDict):
+    """A condition page an answer drew on, with its address (None if it wasn't saved)."""
+
+    name: str
+    url: str | None
+
+
 class ToolUse(TypedDict):
     name: str
     args: dict[str, Any]
@@ -50,7 +57,7 @@ class ChatResponse(BaseModel):
 
 class AgentResponse(BaseModel):
     response: str
-    sources: list[str]  # the conditions the answer drew on
+    sources: list[ConditionSource]  # the condition pages the answer drew on
     tools: list[ToolUse]  # in the order the agent called them
     handoff: HandoffTicket | None = None
     conditions: list[str] | None = None  # set when the agent listed what it covers
@@ -99,7 +106,7 @@ class ConditionsEvent(TypedDict):
 
 class AgentAnswerEvent(TypedDict):
     answer: str
-    sources: list[str]
+    sources: list[ConditionSource]
 
 
 class ErrorEvent(TypedDict):
