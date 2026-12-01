@@ -116,4 +116,4 @@ class ErrorEvent(TypedDict):
 
 
 ChatEvent = StageEvent | FoundEvent | TokenEvent | AnswerEvent
-AgentEvent = ToolEvent | HandoffEvent | ConditionsEvent | AgentAnswerEvent
+AgentEvent = ToolEvent | HandoffEvent | ConditionsEvent | TokenEvent | AgentAnswerEvent

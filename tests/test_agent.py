@@ -1,7 +1,10 @@
 """The agent loop with a scripted model: no database, network or API keys."""
 
+import json
+import re
+
 import pytest
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
 
 from app.domain import Passage
 from app.schemas import ChatRequest
@@ -10,15 +13,21 @@ from tests.conftest import StubRetrievalService
 
 
 class ScriptedModel:
-    """Returns the given replies in order and records the messages it was sent."""
+    """Streams the given replies in order, the way a provider does (the text a word at a time,
+    then the tool calls), and records the messages it was sent."""
 
     def __init__(self, *replies):
         self.replies = list(replies)
         self.calls = []
 
-    async def ainvoke(self, messages):
+    async def astream(self, messages):
         self.calls.append(list(messages))
-        return self.replies.pop(0)
+        reply = self.replies.pop(0)
+        for word in re.findall(r"\S+\s*", reply.content):
+            yield AIMessageChunk(word)
+        for index, call in enumerate(reply.tool_calls):
+            args = json.dumps(call["args"])
+            yield AIMessageChunk("", tool_call_chunks=[{"name": call["name"], "args": args, "id": call["id"], "index": index}])
 
 
 def tool_call(name, args, call_id="call-1"):
@@ -75,12 +84,27 @@ async def test_the_agent_searches_then_answers_from_the_results(monkeypatch, ser
 
     assert events == [
         {"tool": "search_knowledge_base", "args": {"query": "acne treatment"}},
+        {"token": "Retinoids "},
+        {"token": "help "},
+        {"token": "(Acne)."},
         {"answer": "Retinoids help (Acne).", "sources": [{"name": "Acne", "url": ACNE_URL}]},
     ]
     tool_result = model.calls[1][-1]
     assert isinstance(tool_result, ToolMessage) and "(Acne) Retinoids treat acne." in tool_result.content
     # Memory keeps the conversation, not the tool traffic.
     assert [m.content for m in service.chat_history("s").messages] == ["How is acne treated?", "Retinoids help (Acne)."]
+
+
+@pytest.mark.anyio
+async def test_text_written_before_a_tool_call_is_streamed_and_then_superseded(monkeypatch, service):
+    preamble = AIMessage("Let me check.", tool_calls=[{"name": "search_knowledge_base", "args": {"query": "acne"}, "id": "call-1"}])
+    use_model(monkeypatch, ScriptedModel(preamble, AIMessage("Acne is common.")))
+
+    events = await collect(service, "What is acne?")
+
+    # The "tool" event after the preamble tells the frontend to drop it; the answer follows.
+    assert [next(iter(e)) for e in events] == ["token"] * 3 + ["tool"] + ["token"] * 3 + ["answer"]
+    assert events[-1]["answer"] == "Acne is common."
 
 
 @pytest.mark.anyio
