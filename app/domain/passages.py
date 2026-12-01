@@ -19,6 +19,7 @@ class Passage:
     similarity: float  # vector search: 1 - cosine distance
     relevance: float  # cross-encoder score
     condition: str | None = None  # the condition page it came from
+    url: str | None = None  # that page's address
 
     def is_relevant(self, threshold: float = RELEVANCE_THRESHOLD) -> bool:
         return self.relevance > threshold

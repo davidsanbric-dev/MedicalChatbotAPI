@@ -8,7 +8,7 @@ from typing import NamedTuple
 import numpy as np
 from sqlalchemy import func, select
 
-from app.core.models import Document, ProcessedData
+from app.core.models import Document, ProcessedData, RawData
 from app.repositories.base import BaseRepository
 
 
@@ -18,6 +18,7 @@ class Candidate(NamedTuple):
     content: str
     similarity: float | None  # 1 - cosine distance: 1.0 points the same way, 0.0 is unrelated
     condition: str | None  # the page it came from; None once that page's processed row is gone
+    url: str | None = None  # that page's address, as the scraper saved it
 
 
 class DocumentRepository(BaseRepository):
@@ -27,8 +28,14 @@ class DocumentRepository(BaseRepository):
         """The `limit` passages closest in meaning, closest first."""
         distance = Document.embedding.cosine_distance(query_vector)
         query = (
-            select(Document.content, (1 - distance).label("similarity"), ProcessedData.condition_name.label("condition"))
+            select(
+                Document.content,
+                (1 - distance).label("similarity"),
+                ProcessedData.condition_name.label("condition"),
+                RawData.content["url"].astext.label("url"),
+            )
             .outerjoin(ProcessedData, Document.processed_data_id == ProcessedData.id)
+            .outerjoin(RawData, ProcessedData.raw_data_id == RawData.id)
             .order_by(distance)
             .limit(limit)
         )

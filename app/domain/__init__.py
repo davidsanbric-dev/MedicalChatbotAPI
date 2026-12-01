@@ -12,13 +12,14 @@ from app.domain.handoff import Handoff, Urgency
 from app.domain.passages import RELEVANCE_THRESHOLD, TOP_N, Passage, select_relevant
 from app.domain.symptoms import most_shared
 from app.domain.triage import emergency_advice, is_emergency
-from app.domain.turn import Turn
+from app.domain.turn import Source, Turn
 
 __all__ = [
     "RELEVANCE_THRESHOLD",
     "TOP_N",
     "Handoff",
     "Passage",
+    "Source",
     "Turn",
     "Urgency",
     "emergency_advice",

@@ -58,6 +58,9 @@ def use_model(monkeypatch, model):
     monkeypatch.setattr(agent, "with_tools", lambda tools: model)
 
 
+ACNE_URL = "https://patients.amwell.com/conditions/acne"
+
+
 async def collect(service, query, session_id="s"):
     return [event async for event in service.stream(ChatRequest(query=query, session_id=session_id))]
 
@@ -66,13 +69,13 @@ async def collect(service, query, session_id="s"):
 async def test_the_agent_searches_then_answers_from_the_results(monkeypatch, service):
     model = ScriptedModel(tool_call("search_knowledge_base", {"query": "acne treatment"}), AIMessage("Retinoids help (Acne)."))
     use_model(monkeypatch, model)
-    service.retrieval_service = StubRetrievalService([Passage("Retinoids treat acne.", 0.9, 5.0, "Acne")])
+    service.retrieval_service = StubRetrievalService([Passage("Retinoids treat acne.", 0.9, 5.0, "Acne", ACNE_URL)])
 
     events = await collect(service, "How is acne treated?")
 
     assert events == [
         {"tool": "search_knowledge_base", "args": {"query": "acne treatment"}},
-        {"answer": "Retinoids help (Acne).", "sources": ["Acne"]},
+        {"answer": "Retinoids help (Acne).", "sources": [{"name": "Acne", "url": ACNE_URL}]},
     ]
     tool_result = model.calls[1][-1]
     assert isinstance(tool_result, ToolMessage) and "(Acne) Retinoids treat acne." in tool_result.content
