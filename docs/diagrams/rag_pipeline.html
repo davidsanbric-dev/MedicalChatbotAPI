@@ -1,0 +1,155 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="base.css" />
+		<style>
+			.row {
+				display: flex;
+				align-items: stretch;
+			}
+			.row .node {
+				width: 176px;
+			}
+			.row .arr {
+				min-width: 44px;
+			}
+			.bracket {
+				display: flex;
+				margin-top: 10px;
+			}
+			.br {
+				border: 1.5px solid var(--api);
+				border-top: none;
+				border-radius: 0 0 10px 10px;
+				height: 16px;
+			}
+			.brl {
+				text-align: center;
+				font-size: 13px;
+				color: var(--ink2);
+				margin-top: 6px;
+			}
+			.brl .mono {
+				color: var(--api);
+				font-size: 12.5px;
+			}
+			.empty {
+				margin-top: 14px;
+				border-style: dashed;
+				border-top: 1.5px dashed var(--red);
+				--c: var(--red);
+			}
+			.empty p {
+				font-size: 13px;
+				color: var(--ink2);
+				margin-top: 4px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="head">
+			<h1>Retrieval · the search tool and the classic chain</h1>
+			<div class="sub">
+				Vector similarity alone is not trusted: every candidate is re-scored, and off-topic
+				questions get no passages at all.
+			</div>
+		</div>
+		<div class="row">
+			<div class="node" style="--c: var(--web)">
+				<div class="tag">Input</div>
+				<div class="name">Question</div>
+				<ul>
+					<li>Plus the session's <span class="mono" style="font-size: 12px">chat_history</span></li>
+				</ul>
+			</div>
+			<div class="arr"><div class="bar"></div></div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">1 · Understand</div>
+				<div class="name">Rephrase</div>
+				<ul>
+					<li>LLM turns follow-ups into a standalone question</li>
+				</ul>
+			</div>
+			<div class="arr"><div class="bar"></div></div>
+			<div class="node" style="--c: var(--wrk)">
+				<div class="tag">Embed</div>
+				<div class="name">Question vector</div>
+				<ul>
+					<li><span class="mono" style="font-size: 11.5px">bge-small-en-v1.5</span></li>
+					<li>Same model as the passages</li>
+				</ul>
+			</div>
+			<div class="arr"><div class="bar"></div></div>
+			<div class="node" style="--c: var(--db)">
+				<div class="tag">2 · Find</div>
+				<div class="name">Top 20 by cosine</div>
+				<ul>
+					<li>pgvector HNSW over 565 passages</li>
+				</ul>
+			</div>
+			<div class="arr"><div class="bar"></div></div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">3 · Double-check</div>
+				<div class="name">Re-rank</div>
+				<ul>
+					<li>
+						Cross-encoder <span class="mono" style="font-size: 11.5px">ms-marco-MiniLM</span> scores
+						each pair
+					</li>
+				</ul>
+			</div>
+			<div class="arr"><div class="bar"></div></div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">Filter</div>
+				<div class="name">Score &gt; −3.0</div>
+				<ul>
+					<li>Keep at most 5</li>
+					<li>Threshold chosen by an eval sweep</li>
+				</ul>
+			</div>
+			<div class="arr" style="min-width: 64px">
+				<div class="l">context</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">4 · Answer</div>
+				<div class="name">LLM answer</div>
+				<ul>
+					<li>OpenRouter → Gemini</li>
+					<li>Streamed over SSE</li>
+					<li>Turn saved to memory</li>
+				</ul>
+			</div>
+		</div>
+		<div class="bracket">
+			<div style="width: 440px"></div>
+			<div style="width: 836px">
+				<div class="br"></div>
+				<div class="brl">
+					Agent mode: the <span class="mono">search_knowledge_base</span> tool runs these steps,
+					with a query the model writes
+				</div>
+			</div>
+		</div>
+		<div class="bracket" style="margin-top: 0">
+			<div style="width: 1100px"></div>
+			<div class="node empty" style="width: 420px">
+				<div class="tag">Nothing passes?</div>
+				<p>
+					Off-topic questions retrieve no passages, so the answer says it doesn't know instead of
+					improvising.
+				</p>
+			</div>
+		</div>
+		<div class="foot">
+			<span
+				><b>Classic mode</b> always runs all four steps; the chat shows them as progress
+				stages</span
+			><span
+				><b>Evaluated:</b> 94% of out-of-scope questions correctly find nothing; only 5% of real
+				ones come back empty</span
+			>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="base.css" />
+		<style>
+			.g {
+				display: grid;
+				grid-template-columns: 178px 64px 178px 64px 178px 80px 178px 64px 178px 80px 178px;
+				grid-template-rows: auto 34px auto;
+			}
+			.g > * {
+				grid-row: 3;
+				position: relative;
+				z-index: 1;
+			}
+			.g > .arr {
+				align-self: center;
+			}
+			.other {
+				opacity: 0.5;
+			}
+			.g > .llm {
+				grid-row: 1;
+				border-style: dashed;
+				border-top: 1.5px dashed var(--line);
+				padding: 10px 12px;
+				text-align: center;
+			}
+			.llm .name {
+				font-size: 14px;
+			}
+			.llm .tag {
+				color: var(--muted);
+			}
+			.g > .into-api {
+				grid-row: 2;
+				justify-content: center;
+			}
+			/* The two stations this repository owns, framed together behind their cards */
+			.g > .mine {
+				z-index: 0;
+				margin: -14px -10px;
+				border: 1.5px dashed var(--api);
+				border-radius: 18px;
+				background: rgba(201, 133, 0, 0.05);
+			}
+			.mine .label {
+				position: absolute;
+				top: -10px;
+				left: 18px;
+				padding: 0 8px;
+				background: var(--bg);
+				font-family: 'Fira Code', monospace;
+				font-size: 11px;
+				letter-spacing: 0.6px;
+				text-transform: uppercase;
+				color: var(--api);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="head">
+			<h1>Medical RAG Agent · where this repository fits</h1>
+			<div class="sub">
+				Five independent services around one PostgreSQL + pgvector database. MedicalChatbotAPI owns the
+				database schema and serves the agent.
+			</div>
+		</div>
+
+		<div class="g">
+			<div class="node llm" style="grid-column: 9">
+				<div class="tag">LLM provider</div>
+				<div class="name">OpenRouter</div>
+				<div class="sub" style="font-size: 12px; margin: 2px 0 0">falls back to Gemini</div>
+			</div>
+			<div class="varr into-api" style="grid-column: 9"><div class="vbar" style="height: 24px"></div></div>
+
+			<div class="mine" style="grid-column: 7 / 10">
+				<div class="label">This repository · MedicalChatbotAPI</div>
+			</div>
+
+			<div class="node other" style="grid-column: 1; --c: var(--src)">
+				<div class="tag">Source</div>
+				<div class="name">Public website</div>
+				<ul>
+					<li>patients.amwell.com</li>
+					<li>76 condition pages from the sitemap</li>
+				</ul>
+				<div class="repo">HTML</div>
+			</div>
+			<div class="arr other" style="grid-column: 2">
+				<div class="l">HTML<br />pages</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node other" style="grid-column: 3; --c: var(--scr)">
+				<div class="tag">1 · Extract</div>
+				<div class="name">Scraper</div>
+				<ul>
+					<li>BeautifulSoup: HTML regions → JSON</li>
+					<li>Rate-limited, resumable</li>
+				</ul>
+				<div class="repo">MedicalChatbotScraper</div>
+			</div>
+			<div class="arr other" style="grid-column: 4">
+				<div class="l">raw<br />records</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node other" style="grid-column: 5; --c: var(--wrk)">
+				<div class="tag">2 · Transform</div>
+				<div class="name">Worker</div>
+				<ul>
+					<li>Normalize, dedupe</li>
+					<li>565 structure-aware chunks</li>
+					<li>bge-small, 384-d vectors</li>
+				</ul>
+				<div class="repo">MedicalChatbotWorker</div>
+			</div>
+			<div class="arr other" style="grid-column: 6">
+				<div class="l">chunks +<br />vectors</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="grid-column: 7; --c: var(--db)">
+				<div class="tag">3 · Store</div>
+				<div class="name">PostgreSQL + pgvector</div>
+				<ul class="mono" style="font-size: 12px">
+					<li>raw_data</li>
+					<li>processed_data</li>
+					<li>documents · HNSW</li>
+					<li>chat_history</li>
+					<li>handoff_requests</li>
+				</ul>
+				<div class="repo">created at startup</div>
+			</div>
+			<div class="arr" style="grid-column: 8">
+				<div class="l">top-20<br />cosine</div>
+				<div class="bar" style="transform: scaleX(-1)"></div>
+			</div>
+			<div class="node" style="grid-column: 9; --c: var(--api)">
+				<div class="tag">4 · Decide</div>
+				<div class="name">Agent API</div>
+				<ul>
+					<li>FastAPI tool-calling agent</li>
+					<li>Emergency guardrail</li>
+					<li>Cross-encoder re-rank</li>
+					<li>Classic RAG mode</li>
+				</ul>
+				<div class="repo">streams over SSE</div>
+			</div>
+			<div class="arr other" style="grid-column: 10">
+				<div class="l">SSE<br />events</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node other" style="grid-column: 11; --c: var(--web)">
+				<div class="tag">5 · Use</div>
+				<div class="name">React web app</div>
+				<ul>
+					<li>Agent chat: every tool call shown</li>
+					<li>3D tour, one page per station</li>
+					<li>nginx /_api proxy</li>
+				</ul>
+				<div class="repo">MedicalChatbotWeb</div>
+			</div>
+		</div>
+		<div class="foot">
+			<span
+				><b>Batch (offline):</b> scraper and worker write each stage to its own table, linked by
+				foreign keys</span
+			>
+			<span><b>Online:</b> the agent reads passages, writes memory and handoff requests</span>
+			<span><b>Runs on:</b> Docker · Dokploy</span>
+		</div>
+	</body>
+</html>

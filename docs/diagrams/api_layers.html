@@ -1,0 +1,238 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="base.css" />
+		<style>
+			.g {
+				display: grid;
+				grid-template-columns: 156px 66px 226px 66px 262px 66px 240px 70px 200px;
+				grid-template-rows: auto 52px auto auto;
+			}
+			.g > .arr {
+				align-self: center;
+			}
+			.node li .k {
+				display: block;
+				font-family: 'Fira Code', monospace;
+				font-size: 12px;
+				color: var(--ink);
+			}
+			.node li .d {
+				display: block;
+				font-size: 12px;
+				color: var(--ink2);
+			}
+			.node li + li {
+				margin-top: 3px;
+			}
+			.paths li {
+				font-family: 'Fira Code', monospace;
+				font-size: 12px;
+				color: var(--ink);
+			}
+			.down {
+				grid-row: 2;
+				grid-column: 5;
+				justify-content: center;
+			}
+			.down .vbar {
+				height: 30px;
+			}
+			.llm {
+				grid-row: 3;
+				grid-column: 7;
+				align-self: center;
+				border-style: dashed;
+				border-top: 1.5px dashed var(--line);
+				padding: 10px 12px;
+				text-align: center;
+			}
+			.llm .name {
+				font-size: 14px;
+			}
+			.llm .tag {
+				color: var(--muted);
+			}
+			.domain {
+				grid-row: 4;
+				grid-column: 3 / 8;
+				margin-top: 22px;
+				display: flex;
+				align-items: center;
+				gap: 22px;
+				border-top: 1.5px solid var(--line);
+				border-left: 4px solid var(--api);
+			}
+			.domain .what {
+				min-width: 170px;
+			}
+			.domain .note {
+				font-size: 12px;
+				color: var(--muted);
+				margin-top: 4px;
+			}
+			.chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+			}
+			.chip {
+				background: var(--card2);
+				border: 1.5px solid var(--line);
+				border-radius: 8px;
+				padding: 6px 10px;
+				font-size: 12.5px;
+				color: var(--ink2);
+			}
+			.chip .mono {
+				color: var(--ink);
+				font-size: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="head">
+			<h1>Inside the Agent API · request path and layers</h1>
+			<div class="sub">
+				A request flows left to right. Imports only point one way: routes → services → repositories →
+				core → domain.
+			</div>
+		</div>
+
+		<div class="g">
+			<!-- Row 1: the request path -->
+			<div class="node" style="grid-row: 1; grid-column: 1; --c: var(--web)">
+				<div class="tag">Client</div>
+				<div class="name">React web app</div>
+				<ul>
+					<li>nginx /_api proxy, same origin</li>
+					<li>Renders every event as it arrives</li>
+				</ul>
+				<div class="repo">MedicalChatbotWeb</div>
+			</div>
+			<div class="arr" style="grid-row: 1; grid-column: 2">
+				<div class="l">JSON in<br />SSE out</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="grid-row: 1; grid-column: 3; --c: var(--api)">
+				<div class="tag">routes/ · HTTP</div>
+				<div class="name">FastAPI endpoints</div>
+				<ul class="paths">
+					<li>POST /agent/stream</li>
+					<li>POST /chat/stream</li>
+					<li>GET /insights/*</li>
+				</ul>
+				<ul>
+					<li>Rate limits → 429</li>
+					<li>Invalid body → 422</li>
+				</ul>
+				<div class="repo">services arrive by Depends</div>
+			</div>
+			<div class="arr" style="grid-row: 1; grid-column: 4">
+				<div class="l">Depends</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="grid-row: 1; grid-column: 5; --c: var(--api)">
+				<div class="tag">services/ · use cases</div>
+				<div class="name">Agent, chat, retrieval</div>
+				<ul>
+					<li><span class="k">AgentService</span><span class="d">tool loop, at most 4 model calls</span></li>
+					<li><span class="k">AgentTools</span><span class="d">search · list · hand off</span></li>
+					<li><span class="k">ChatService</span><span class="d">the classic four-step RAG</span></li>
+					<li><span class="k">RetrievalService</span><span class="d">top 20 → re-rank → keep ≤ 5</span></li>
+					<li><span class="k">InsightsService</span><span class="d">condition names, top symptoms</span></li>
+				</ul>
+				<div class="repo">shared ConversationService</div>
+			</div>
+			<div class="arr" style="grid-row: 1; grid-column: 6">
+				<div class="l">calls</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="grid-row: 1; grid-column: 7; --c: var(--api)">
+				<div class="tag">repositories/ · SQL</div>
+				<div class="name">One class per table</div>
+				<ul>
+					<li><span class="k">DocumentRepository</span><span class="d">vector search, cosine</span></li>
+					<li><span class="k">ChatHistoryRepository</span><span class="d">one row per session</span></li>
+					<li><span class="k">HandoffRepository</span><span class="d">care-team requests</span></li>
+					<li><span class="k">ProcessedDataRepository</span><span class="d">names, symptoms</span></li>
+				</ul>
+				<div class="repo">shared BaseRepository</div>
+			</div>
+			<div class="arr" style="grid-row: 1; grid-column: 8">
+				<div class="l">SQLAlchemy</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="grid-row: 1; grid-column: 9; --c: var(--db)">
+				<div class="tag">Database</div>
+				<div class="name">PostgreSQL + pgvector</div>
+				<ul>
+					<li><span class="k">documents</span><span class="d">HNSW · cosine · 384-d</span></li>
+					<li><span class="k">chat_history</span></li>
+					<li><span class="k">handoff_requests</span></li>
+					<li><span class="k">processed_data</span></li>
+					<li><span class="k">raw_data</span></li>
+				</ul>
+				<div class="repo">created at startup</div>
+			</div>
+
+			<!-- Rows 2-3: the models the services call, and the offline checks -->
+			<div class="node" style="grid-row: 3; grid-column: 3; align-self: start; --c: var(--muted)">
+				<div class="tag">tests/ · evals/</div>
+				<div class="name">Checked offline</div>
+				<ul>
+					<li><span class="k">tests/</span><span class="d">scripted model, fake services through dependency_overrides</span></li>
+					<li><span class="k">evals/</span><span class="d">92 retrieval questions, 16 agent messages</span></li>
+				</ul>
+				<div class="repo">make test · make eval-*</div>
+			</div>
+			<div class="varr down">
+				<div class="l">embed · re-rank · ask</div>
+				<div class="vbar"></div>
+			</div>
+			<div class="node" style="grid-row: 3; grid-column: 5; --c: var(--api)">
+				<div class="tag">core/ · clients</div>
+				<div class="name">Models and settings</div>
+				<ul>
+					<li><span class="k">bge-small-en-v1.5</span><span class="d">question vectors, 384-d</span></li>
+					<li><span class="k">ms-marco-MiniLM-L-6-v2</span><span class="d">cross-encoder re-ranker</span></li>
+					<li>LangChain chat model, tools bound</li>
+					<li>DB engine, ORM models, prompts</li>
+				</ul>
+				<div class="repo">fastembed · ONNX on CPU</div>
+			</div>
+			<div class="arr" style="grid-row: 3; grid-column: 6">
+				<div class="l">chat<br />model</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node llm">
+				<div class="tag">LLM provider</div>
+				<div class="name">OpenRouter</div>
+				<div class="sub" style="font-size: 12px; margin: 2px 0 0">falls back to Gemini</div>
+			</div>
+
+			<!-- Row 4: the rules every layer above builds on -->
+			<div class="node domain">
+				<div class="what">
+					<div class="tag" style="--c: var(--api)">domain/ · the rules</div>
+					<div class="name">Plain Python, no I/O</div>
+					<div class="note">imported by core, repositories and services</div>
+				</div>
+				<div class="chips">
+					<div class="chip">relevant passage: score <span class="mono">&gt; −3.0</span>, top 5</div>
+					<div class="chip">emergency wording, EN + ES</div>
+					<div class="chip">handoff + urgency</div>
+					<div class="chip"><span class="mono">Turn</span>: one message and what the agent did</div>
+				</div>
+			</div>
+		</div>
+		<div class="foot">
+			<span
+				><b>Wiring:</b> dependencies.py builds each service once, and routes receive it through
+				Depends</span
+			>
+			<span><b>Errors:</b> visitors get a safe message, details stay in the log</span>
+		</div>
+	</body>
+</html>

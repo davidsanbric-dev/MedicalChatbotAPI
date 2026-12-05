@@ -1,0 +1,214 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="base.css" />
+		<style>
+			.g {
+				display: grid;
+				grid-template-columns: 190px 70px 210px 70px 250px 70px 210px 70px 190px;
+				align-items: center;
+			}
+			.c {
+				display: flex;
+				justify-content: center;
+			}
+			.guard {
+				border-color: var(--red);
+				border-top-color: var(--red);
+				--c: var(--red);
+			}
+			.tools {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				margin-top: 8px;
+			}
+			.tool {
+				border: 1.5px solid var(--line);
+				border-left: 4px solid var(--api);
+				border-radius: 8px;
+				padding: 7px 10px;
+				background: var(--card2);
+			}
+			.tool .mono {
+				font-size: 12.5px;
+				color: var(--ink);
+			}
+			.tool div:last-child {
+				font-size: 12px;
+				color: var(--ink2);
+				margin-top: 2px;
+			}
+			.twin {
+				display: flex;
+				gap: 46px;
+				justify-content: center;
+			}
+			.up .vbar {
+				transform: scaleY(-1);
+			}
+			.ev {
+				font-family: 'Fira Code', monospace;
+				font-size: 11.5px;
+				color: var(--ink2);
+				line-height: 1.6;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="head">
+			<h1>The agent loop · one chat turn</h1>
+			<div class="sub">
+				The model chooses its own steps: call a tool, read the result, call another or answer.
+				Emergencies are caught before the model is asked.
+			</div>
+		</div>
+		<div class="g">
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div class="c">
+				<div class="cyl" style="--c: var(--db); width: 200px">
+					<div class="t">chat_history</div>
+					<div class="d">the session's memory</div>
+				</div>
+			</div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div class="c varr"><div class="vbar" style="height: 22px"></div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+
+			<div class="node" style="--c: var(--web)">
+				<div class="tag">Input</div>
+				<div class="name">Visitor message</div>
+				<ul>
+					<li>English or Spanish</li>
+					<li>1–1000 characters</li>
+				</ul>
+			</div>
+			<div class="arr"><div class="bar"></div></div>
+			<div class="node guard">
+				<div class="tag">1 · Safety check</div>
+				<div class="name">Emergency wording?</div>
+				<ul>
+					<li>Chest pain, can't breathe, suicide…</li>
+					<li>Plain rules, no AI</li>
+				</ul>
+			</div>
+			<div class="arr">
+				<div class="l">no</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">2 · The AI decides</div>
+				<div class="name">LLM with tools</div>
+				<ul>
+					<li>OpenRouter, falls back to Gemini</li>
+					<li>At most 4 model calls a turn</li>
+					<li>No diagnoses, prescriptions or dosages</li>
+				</ul>
+			</div>
+			<div class="arr">
+				<div class="l">plain<br />text</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">4 · Answer</div>
+				<div class="name">Answer + sources</div>
+				<ul>
+					<li>Cites the condition pages it used</li>
+					<li>Lists or handoff, if any</li>
+				</ul>
+			</div>
+			<div class="arr">
+				<div class="l">SSE</div>
+				<div class="bar"></div>
+			</div>
+			<div class="node" style="--c: var(--web)">
+				<div class="tag">Chat</div>
+				<div class="name">Shown live</div>
+				<div class="ev" style="margin-top: 8px">tool<br />handoff<br />conditions<br />answer</div>
+			</div>
+
+			<div></div>
+			<div></div>
+			<div class="c varr">
+				<div class="l" style="color: var(--red)">yes</div>
+				<div class="vbar" style="background: var(--red)"></div>
+			</div>
+			<div></div>
+			<div class="twin">
+				<div class="varr">
+					<div class="vbar"></div>
+					<div class="l">tool call</div>
+				</div>
+				<div class="varr up">
+					<div class="l">result</div>
+					<div class="vbar"></div>
+				</div>
+			</div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+
+			<div></div>
+			<div></div>
+			<div class="node guard" style="align-self: start">
+				<div class="tag">Escalate</div>
+				<div class="name">Emergency handoff</div>
+				<ul>
+					<li>Fixed safety advice in the visitor's language</li>
+					<li>Opens an emergency request</li>
+					<li>The model is never asked</li>
+				</ul>
+			</div>
+			<div></div>
+			<div class="node" style="--c: var(--api)">
+				<div class="tag">3 · The tool does the work</div>
+				<div class="tools">
+					<div class="tool">
+						<div class="mono">search_knowledge_base</div>
+						<div>Vector search, re-rank, threshold</div>
+					</div>
+					<div class="tool">
+						<div class="mono">list_conditions</div>
+						<div>The topics it covers</div>
+					</div>
+					<div class="tool">
+						<div class="mono">request_human_handoff</div>
+						<div>Opens a request for the care team</div>
+					</div>
+				</div>
+			</div>
+			<div class="arr" style="align-self: end; margin-bottom: 22px">
+				<div class="l">writes</div>
+				<div class="bar"></div>
+			</div>
+			<div style="align-self: end">
+				<div class="cyl" style="--c: var(--db)">
+					<div class="t">handoff_requests</div>
+					<div class="d">routine · urgent · emergency<br />stand-in for a CRM ticket</div>
+				</div>
+			</div>
+		</div>
+		<div class="foot">
+			<span
+				><b>Safe failures:</b> tool arguments are validated by their schemas; a failing tool returns
+				an error the model can react to</span
+			><span><b>Evaluated:</b> right tool in 16 of 16 test messages</span>
+		</div>
+	</body>
+</html>
