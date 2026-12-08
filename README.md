@@ -63,7 +63,7 @@ The demo runs on free model tiers behind rate limits, so at busy moments it may 
 
 ![The five services of the pipeline around one PostgreSQL + pgvector database. This repository's two stations, the database and the agent API, are framed together; the LLM provider sits above the API.](docs/images/system_context.webp)
 
-The scraper and the worker fill the database offline; the agent reads passages and writes chat memory and handoff requests online. This repository owns the schema: at startup the API creates the tables and the HNSW vector index, and upgrades older databases in place ([`app/core/database.py`](app/core/database.py)). How the tables link is on the [database page](https://medicalchatbot.demos.davieldev.com/database#schema).
+The scraper and the worker fill the database offline; the agent reads passages and writes chat memory and handoff requests online. This repository owns the schema: at startup the API enables pgvector and creates any missing table along with its indexes, such as the HNSW vector index on the passages ([`app/core/database.py`](app/core/database.py)). Tables that already exist are left as they are. How the tables link is on the [database page](https://medicalchatbot.demos.davieldev.com/database#schema).
 
 ### Inside the API
 

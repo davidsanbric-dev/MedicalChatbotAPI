@@ -31,5 +31,5 @@ CHAT_RATE_LIMIT_PER_DAY = int(os.getenv("CHAT_RATE_LIMIT_PER_DAY", "60"))
 CHAT_GLOBAL_LIMIT_PER_DAY = int(os.getenv("CHAT_GLOBAL_LIMIT_PER_DAY", "500"))
 # How many reverse proxies in front of the API append to X-Forwarded-For.
 # 0 keys clients by the direct peer address (safe, but behind a proxy every
-# visitor then shares one bucket). See README "Rate Limiting".
+# visitor then shares one bucket). See README "Rate limiting behind proxies".
 TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "0"))

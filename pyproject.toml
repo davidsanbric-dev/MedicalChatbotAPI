@@ -1,7 +1,7 @@
 [project]
 name = "medical-conditions-api"
 version = "0.1.0"
-description = "Station 4 of the medical chatbot pipeline: a FastAPI RAG service (fastembed on CPU, LangChain)"
+description = "Stations 3 and 4 of the medical chatbot pipeline: the PostgreSQL + pgvector schema and a FastAPI RAG agent (fastembed on CPU, LangChain)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
