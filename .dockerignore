@@ -1,6 +1,7 @@
-# Git
+# Git and GitHub (CI workflows)
 .git
 .gitignore
+.github
 
 # Python
 __pycache__

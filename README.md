@@ -4,6 +4,7 @@
 
 **An AI agent that answers health questions from 76 vetted condition pages, cites the pages it used, and hands emergencies to a person before the model is ever asked.**
 
+[![CI: unit tests](https://github.com/davidsanbric-dev/MedicalChatbotAPI/actions/workflows/ci.yml/badge.svg)](https://github.com/davidsanbric-dev/MedicalChatbotAPI/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![FastAPI 0.116](https://img.shields.io/badge/FastAPI-0.116-009688?logo=fastapi&logoColor=white)](app/main.py)
 [![PostgreSQL 15 with pgvector](https://img.shields.io/badge/PostgreSQL_15-pgvector-4169E1?logo=postgresql&logoColor=white)](app/core/models.py)
@@ -154,7 +155,7 @@ Two offline evaluations measure what the pipeline does, rather than how it looks
 | Agent and LLM | LangChain tool calling; OpenRouter (default `nvidia/nemotron-3-ultra-550b-a55b:free`) with Google Gemini (`gemini-2.5-flash`) as automatic fallback |
 | Retrieval | fastembed, ONNX on CPU: `BAAI/bge-small-en-v1.5` embeddings (384-d) and the `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder |
 | Data | PostgreSQL 15, pgvector (HNSW, cosine), SQLAlchemy 2 |
-| Quality | pytest, offline with a scripted model; retrieval and agent evaluations in [`evals/`](evals/) |
+| Quality | pytest, offline with a scripted model, run by GitHub Actions on every push to main and every pull request; retrieval and agent evaluations in [`evals/`](evals/) |
 | Delivery | Docker, Docker Compose, uv, Make; deployed on Dokploy |
 
 ## Quick start
