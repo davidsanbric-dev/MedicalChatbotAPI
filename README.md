@@ -12,7 +12,7 @@
 [![Agent evaluation: 16 of 16 correct](https://img.shields.io/badge/agent_eval-16%2F16-2ea44f)](evals/results/agent.md)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 
-**[▶ Try the live agent](https://medicalchatbot.demos.davieldev.com/chat)** · [Explore the 3D walkthrough](https://medicalchatbot.demos.davieldev.com/api) · [Read the case study](https://davieldev.com/projects/medical-consulting-chatbot) · [Get in touch](#collaboration-and-contact)
+**[▶ Try the live agent](https://medicalchatbot.demos.davieldev.com/chat)** · [Explore the 3D walkthrough](https://medicalchatbot.demos.davieldev.com/api) · [Read the case study](https://davieldev.com/blog#medical_rag_agent_case_study) · [Get in touch](#collaboration-and-contact)
 
 <a href="https://medicalchatbot.demos.davieldev.com/api"><img src="docs/images/demo_api_walkthrough.webp" width="100%" alt="The live walkthrough of this API: a 3D scene of one agent turn for the message 'What are the symptoms of asthma?', with a safety check, the AI core, three tool pads (search, list topics, call a person) and the answer"></a>
 
@@ -53,7 +53,8 @@ This repository is **stations 3 and 4** of a five-station pipeline that turns pu
 | --- | --- |
 | [Agent API page](https://medicalchatbot.demos.davieldev.com/api) | The agent loop in 3D, [re-rank scores](https://medicalchatbot.demos.davieldev.com/api#rerank) for real questions, the [evaluation](https://medicalchatbot.demos.davieldev.com/api#evaluation) and every [endpoint](https://medicalchatbot.demos.davieldev.com/api#endpoints) |
 | [Database page](https://medicalchatbot.demos.davieldev.com/database) | The [schema](https://medicalchatbot.demos.davieldev.com/database#schema), a [data explorer](https://medicalchatbot.demos.davieldev.com/database#explorer) and the [SQL](https://medicalchatbot.demos.davieldev.com/database#sql) behind retrieval |
-| [Case study](https://davieldev.com/projects/medical-consulting-chatbot) | The project write-up: architecture, data-quality audit, evaluation and frontend |
+| [Case study](https://davieldev.com/blog#medical_rag_agent_case_study) | The engineering decisions behind the agent, each with the numbers that justified it |
+| [Project page](https://davieldev.com/projects/medical-consulting-chatbot) | The portfolio write-up: architecture, data-quality audit, evaluation and frontend |
 | `/docs` on your own run | FastAPI's interactive OpenAPI docs, after the [quick start](#quick-start) |
 
 The demo runs on free model tiers behind rate limits, so at busy moments it may ask you to try again a little later.
