@@ -143,7 +143,7 @@ Two offline evaluations measure what the pipeline does, rather than how it looks
 
 - **The threshold was chosen from a sweep.** Every value from −6 to 0 is scored on the same questions ([report](evals/results/retrieval.md)). −3 keeps 15 of the 16 uncovered questions empty while leaving only 5% of real ones without passages; −2, the previous value, left 8% without, for no gain on uncovered ones.
 - **The re-ranker barely reorders now, but it is what lets the pipeline stay silent.** Cosine similarity always returns 20 neighbours; the cross-encoder's scores are what the threshold cuts on.
-- **The evaluation caught a silent embedding mismatch.** On an older local copy, embedded before the worker used the API's question model (worker `e27bc47`), vector search alone found the right condition for only 72% of questions and the re-ranker had to rescue it (88%). Re-embedding with the same model as the questions brought vector search to 100%. If a deployment's passages predate that commit, run the worker with `--reembed`.
+- **The evaluation caught a silent embedding mismatch.** On an older local copy, embedded before the worker used the API's question model (worker `5363e29`), vector search alone found the right condition for only 72% of questions and the re-ranker had to rescue it (88%). Re-embedding with the same model as the questions brought vector search to 100%. If a deployment's passages predate that commit, run the worker with `--reembed`.
 - The report lists the questions that still go wrong: 6 real ones, mostly everyday wording such as "chest cold" for bronchitis, and one uncovered question (appendicitis) that matches other "-itis" conditions.
 
 ## Tech stack
