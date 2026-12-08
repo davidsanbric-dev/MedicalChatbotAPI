@@ -52,7 +52,7 @@ async def run_case(message: str) -> dict:
             "answer": result.response,
             "seconds": time.perf_counter() - started,
         }
-    except Exception as error:  # a failed case is a result, not a crash
+    except Exception as error:  # noqa: BLE001 - a failed case is a result, not a crash
         return {"session_id": session_id, "tools": [], "did": f"error: {type(error).__name__}", "answer": str(error), "seconds": 0.0}
 
 

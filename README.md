@@ -156,7 +156,7 @@ Two offline evaluations measure what the pipeline does, rather than how it looks
 | Agent and LLM | LangChain tool calling; OpenRouter (default `nvidia/nemotron-3-ultra-550b-a55b:free`) with Google Gemini (`gemini-2.5-flash`) as automatic fallback |
 | Retrieval | fastembed, ONNX on CPU: `BAAI/bge-small-en-v1.5` embeddings (384-d) and the `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder |
 | Data | PostgreSQL 15, pgvector (HNSW, cosine), SQLAlchemy 2 |
-| Quality | pytest, offline with a scripted model, run by GitHub Actions on every push to main and every pull request; retrieval and agent evaluations in [`evals/`](evals/) |
+| Quality | pytest, offline with a scripted model, and ruff, both run by GitHub Actions on every push to main and every pull request; retrieval and agent evaluations in [`evals/`](evals/) |
 | Delivery | Docker, Docker Compose, uv, Make; deployed on a VPS |
 
 ## Quick start
@@ -233,7 +233,7 @@ I'm **David Sanabria**, a full-stack developer. I built this pipeline end to end
 
 - **Hiring?** I'm open to remote roles building AI agents, RAG and LLM features, Python and FastAPI backends, or data pipelines.
 - **Have a project?** I can build an assistant grounded in your own documents, with evaluations that show how well it works and a handoff path to your team.
-- **Want to contribute?** Issues and pull requests are welcome. Run `make test` first, and include the `make eval-retrieval` numbers with retrieval changes. Good places to start:
+- **Want to contribute?** Issues and pull requests are welcome. Run `make test` and `make lint` first, and include the `make eval-retrieval` numbers with retrieval changes. Good places to start:
   - everyday wording that retrieval still misses, such as "chest cold" for bronchitis: hybrid keyword and vector search, or query expansion;
   - a shared store such as Redis for the rate-limit counters, so the API can run as several replicas;
   - moving the classic chat's memory from LangChain's `RunnableWithMessageHistory`, which is marked for deprecation, to LangGraph persistence.

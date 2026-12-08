@@ -90,6 +90,6 @@ class AgentTools:
         try:
             # Tools hit the database and the ONNX models: off the event loop, like the chat's retrieval.
             return await asyncio.to_thread(tool.invoke, call["args"])
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - any tool failure goes back to the model, not up the stack
             logger.warning("Tool %s failed: %s", call["name"], error)
             return f"Error: the tool {call['name']} failed ({type(error).__name__}). Try different arguments or answer without it."

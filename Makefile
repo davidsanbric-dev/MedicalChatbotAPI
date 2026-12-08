@@ -1,4 +1,4 @@
-.PHONY: help install test db-up db-down api eval-retrieval eval-agent docker-up docker-down
+.PHONY: help install test lint db-up db-down api eval-retrieval eval-agent docker-up docker-down
 
 # Load variables from .env (POSTGRES_*, API_PORT, GEMINI_API_KEY, ...)
 ifneq (,$(wildcard .env))
@@ -10,6 +10,7 @@ help:
 	@echo "Available targets:"
 	@echo "  install     Install Python dependencies with uv"
 	@echo "  test        Run the unit tests (no database or API keys needed)"
+	@echo "  lint        Check the code with ruff"
 	@echo "  db-up       Start the local Postgres (pgvector) container"
 	@echo "  db-down     Stop the local Postgres container"
 	@echo "  api         Run the API locally with uv + uvicorn (auto-reload)"
@@ -23,6 +24,9 @@ install:
 
 test:
 	uv run pytest
+
+lint:
+	uv run ruff check .
 
 db-up:
 	docker compose up -d postgres
