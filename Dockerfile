@@ -22,7 +22,7 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
 COPY . .
 RUN uv sync --frozen --no-dev
 
-# Port uvicorn binds; override with API_PORT (Dokploy or compose)
+# Port uvicorn binds; override with API_PORT (on the VPS or in compose)
 ENV API_PORT=8000
 EXPOSE ${API_PORT}
 
