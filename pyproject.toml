@@ -31,8 +31,10 @@ dependencies = [
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = ["app"]
+# Every package under app/ (core, domain, repositories, routes, services), not only
+# the top level; app/core and app/routes are namespace packages (no __init__.py).
+[tool.setuptools.packages.find]
+include = ["app*"]
 
 [dependency-groups]
 dev = [
