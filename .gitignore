@@ -1,6 +1,7 @@
-# Environment variables
+# Environment variables (the template is committed; real values never are)
 .env
 .env.*
+!.env.example
 
 # Python
 __pycache__/
