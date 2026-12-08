@@ -157,7 +157,7 @@ Two offline evaluations measure what the pipeline does, rather than how it looks
 | Retrieval | fastembed, ONNX on CPU: `BAAI/bge-small-en-v1.5` embeddings (384-d) and the `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder |
 | Data | PostgreSQL 15, pgvector (HNSW, cosine), SQLAlchemy 2 |
 | Quality | pytest, offline with a scripted model, run by GitHub Actions on every push to main and every pull request; retrieval and agent evaluations in [`evals/`](evals/) |
-| Delivery | Docker, Docker Compose, uv, Make; deployed on Dokploy |
+| Delivery | Docker, Docker Compose, uv, Make; deployed on a VPS |
 
 ## Quick start
 
