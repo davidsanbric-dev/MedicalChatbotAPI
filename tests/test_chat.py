@@ -2,6 +2,8 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage, messages_from_dict
 from pydantic import ValidationError
 
 from app.core import prompts
@@ -12,7 +14,7 @@ from app.domain import Passage
 from app.main import app
 from app.repositories import Candidate
 from app.schemas import ChatRequest
-from app.services import ChatService, RetrievalService, retrieval
+from app.services import ChatService, RetrievalService, chat, retrieval
 from tests.conftest import StubRetrievalService
 
 
@@ -154,3 +156,60 @@ def test_the_streams_and_errors_are_documented(client):
     assert paths["/agent/"]["post"]["responses"]["200"]["content"]["application/json"]["schema"] == {
         "$ref": "#/components/schemas/AgentResponse"
     }
+
+
+def scripted_chat_service(monkeypatch, chat_histories, *replies, passages=()):
+    """A ChatService whose rephrase and answer chains run for real, on a fake model that
+    streams `replies` in order a word at a time (no network)."""
+    monkeypatch.setattr(chat, "llm", GenericFakeChatModel(messages=iter(AIMessage(r) for r in replies)))
+    retrieval_service = RecordingRetrievalService(list(passages))
+    return ChatService(retrieval_service, chat_histories), retrieval_service
+
+
+class RecordingRetrievalService(StubRetrievalService):
+    """StubRetrievalService that also records the questions it was asked."""
+
+    def __init__(self, passages):
+        super().__init__(passages)
+        self.questions = []
+
+    def search(self, query):
+        self.questions.append(query)
+        return super().search(query)
+
+
+@pytest.mark.anyio
+async def test_the_rephrased_question_loses_quotes_and_whitespace(monkeypatch, chat_histories):
+    service, _ = scripted_chat_service(monkeypatch, chat_histories, '  "acne treatment"\n')
+
+    question = await service._rephrase(ChatRequest(query="How do I treat acne?", session_id="s"))
+
+    assert question == "acne treatment"
+
+
+@pytest.mark.anyio
+async def test_the_answer_streams_token_by_token_then_whole_and_is_saved(monkeypatch, chat_histories):
+    service, _ = scripted_chat_service(monkeypatch, chat_histories, '{"response": "Rest helps."}')
+    request = ChatRequest(query="How is a cold treated?", session_id="s")
+
+    events = [event async for event in service._stream_answer(request, "Some passage.")]
+
+    tokens = [event["token"] for event in events if "token" in event]
+    assert len(tokens) > 1 and "".join(tokens) == '{"response": "Rest helps."}'
+    assert events[-1] == {"answer": "Rest helps."}  # the JSON wrapper some models add is removed
+    question, answer = messages_from_dict(chat_histories.histories["s"])  # read back as the next turn will
+    assert isinstance(question, HumanMessage) and question.content == "How is a cold treated?"
+    assert isinstance(answer, AIMessage) and answer.content == '{"response": "Rest helps."}'
+
+
+@pytest.mark.anyio
+async def test_reply_collects_the_whole_turn_into_one_response(monkeypatch, chat_histories):
+    passages = [Passage("Retinoids treat acne.", 0.9, 3.0)]
+    service, retrieval_service = scripted_chat_service(
+        monkeypatch, chat_histories, '"acne treatment"', "Use retinoids.", passages=passages
+    )
+
+    response = await service.reply(ChatRequest(query="How is acne treated?", session_id="s"))
+
+    assert retrieval_service.questions == ["acne treatment"]
+    assert response.response == "Use retinoids."
