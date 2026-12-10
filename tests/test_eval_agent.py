@@ -52,3 +52,9 @@ def test_the_report_has_no_median_when_every_case_failed(gemini_only):
     rows = [row("Hello!", "none", "error: TimeoutError", [], 0.0)]
 
     assert "median turn n/a (every case failed)." in agent_eval.report(rows)
+
+
+def test_the_median_turn_of_an_even_number_of_cases_averages_the_middle_two(gemini_only):
+    rows = [row(f"Question {n}", "none", "none", [], seconds) for n, seconds in enumerate([1.0, 3.0, 5.0, 20.0])]
+
+    assert "median turn 4.0 s." in agent_eval.report(rows)  # (3 + 5) / 2, not the upper middle 5.0

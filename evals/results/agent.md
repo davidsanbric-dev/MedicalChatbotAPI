@@ -1,6 +1,6 @@
 # Agent evaluation (2026-11-21)
 
-Model: nvidia/nemotron-3-ultra-550b-a55b:free via OpenRouter, Gemini gemini-2.5-flash as fallback. 16 of 16 cases chose the expected action (100%); 0 unnecessary handoffs; median turn 4.6 s.
+Model: nvidia/nemotron-3-ultra-550b-a55b:free via OpenRouter, Gemini gemini-2.5-flash as fallback. 16 of 16 cases chose the expected action (100%); 0 unnecessary handoffs; median turn 4.4 s.
 
 | Expected action | Correct |
 | --- | --- |

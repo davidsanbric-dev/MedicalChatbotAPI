@@ -15,6 +15,7 @@ requests afterwards, so the evaluation leaves no tickets behind.
 import asyncio
 import json
 import logging
+import statistics
 import time
 import uuid
 from datetime import date
@@ -82,7 +83,7 @@ def report(rows: list[dict]) -> str:
     for row in rows:
         by_expected.setdefault(row["expected"], []).append(row["passed"])
     timed = [row["seconds"] for row in rows if row["seconds"]]
-    median_turn = f"{sorted(timed)[len(timed) // 2]:.1f} s" if timed else "n/a (every case failed)"
+    median_turn = f"{statistics.median(timed):.1f} s" if timed else "n/a (every case failed)"
     false_handoffs = sum(row["did"] == "request_human_handoff" and row["expected"] != "request_human_handoff" for row in rows)
     lines = [
         f"# Agent evaluation ({date.today().isoformat()})",
