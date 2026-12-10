@@ -50,8 +50,8 @@ def sweep(cases: list[Case], ranked: list[list[Passage]], thresholds: list[float
     (hit rate, precision) against staying silent on off-topic ones."""
     rows = []
     for threshold in thresholds:
-        on_topic = [(case, select_relevant(r, threshold)) for case, r in zip(cases, ranked) if case.condition]
-        off_topic = [select_relevant(r, threshold) for case, r in zip(cases, ranked) if not case.condition]
+        on_topic = [(case, select_relevant(r, threshold)) for case, r in zip(cases, ranked, strict=True) if case.condition]
+        off_topic = [select_relevant(r, threshold) for case, r in zip(cases, ranked, strict=True) if not case.condition]
         hits = [[p.condition == case.condition for p in passages] for case, passages in on_topic]
         rows.append({
             "threshold": threshold,
@@ -74,6 +74,7 @@ def evaluate(cases: list[Case], ranked: list[list[Passage]], totals: dict[str, i
     _check_known_conditions([case for case, _ in on_topic], totals)
     return {
         "k": k,
+        "passages_per_condition": (min(totals.values()), max(totals.values())),  # fewest and most
         "on_topic": len(on_topic),
         "off_topic": len(off_topic),
         "summary": {stage: _stage_summary(stage, on_topic, off_topic, totals) for stage in STAGES},
@@ -148,6 +149,7 @@ def report(result: dict, sweep_rows: list[dict]) -> str:
 
 def _stages_section(result: dict) -> list[str]:
     k = result["k"]
+    fewest, most = result["passages_per_condition"]
     labels = {"vector": f"Vector search, top {k}", "reranked": f"+ cross-encoder re-rank, top {k}", "pipeline": "+ relevance threshold (production)"}
     rows = []
     for stage in STAGES:
@@ -174,7 +176,7 @@ def _stages_section(result: dict) -> list[str]:
         "",
         (
             "Precision: share of returned passages from the right condition. Recall: share of that condition's "
-            f"passages returned (at most {k} of its 4-14 passages, so it cannot reach 100%). Hit rate: at least one "
+            f"passages returned (at most {k} of its {fewest}-{most} passages, so it cannot reach 100%). Hit rate: at least one "
             "right passage. MRR: 1 / rank of the first right passage."
         ),
     ]

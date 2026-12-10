@@ -50,6 +50,11 @@ def test_evaluate_stops_on_a_condition_missing_from_the_knowledge_base():
         evaluate([Case("What is gout?", "Gout")], [[]], TOTALS, k=2)
 
 
+def test_sweep_needs_one_ranking_per_case():
+    with pytest.raises(ValueError):
+        sweep(CASES, RANKED[:2], [RELEVANCE_THRESHOLD])
+
+
 def test_sweep_trades_answered_questions_for_silence_on_off_topic_ones():
     low, current, high = sweep(CASES, RANKED, [RELEVANCE_THRESHOLD - 3, RELEVANCE_THRESHOLD, RELEVANCE_THRESHOLD + 10])
 
@@ -65,6 +70,7 @@ def test_the_report_marks_the_current_threshold_and_lists_misses_and_leaks():
     text = report(result, rows)
 
     assert "Knowledge base: 9 passages from worker v6." in text
+    assert "at most 2 of its 2-4 passages" in text  # from TOTALS, not a fixed range
     assert text.count("(current)") == 1
     assert f"| {RELEVANCE_THRESHOLD:g} (current) |" in text
     assert "## Pipeline misses (1)" in text
