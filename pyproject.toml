@@ -23,7 +23,7 @@ dependencies = [
 
     # --- Database ---
     "SQLAlchemy==2.0.43",
-    "psycopg2-binary==2.9.9",
+    "psycopg2-binary==2.9.13",
     "pgvector==0.2.5",
 ]
 
