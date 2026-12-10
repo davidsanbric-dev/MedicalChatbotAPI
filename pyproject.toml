@@ -11,7 +11,7 @@ dependencies = [
     "pydantic==2.11.9",
 
     # --- Configuration ---
-    "python-dotenv==1.1.1",
+    "python-dotenv==1.2.4",
 
     # --- Embeddings and re-ranking (ONNX, CPU only) ---
     "fastembed==0.8.0",
