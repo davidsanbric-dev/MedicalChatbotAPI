@@ -246,3 +246,14 @@ async def test_the_non_streaming_reply_lists_the_tools_and_the_handoff(monkeypat
         },
         "conditions": None,
     }
+
+
+@pytest.mark.anyio
+async def test_a_tool_that_does_not_exist_goes_back_to_the_model_as_an_error(monkeypatch, service):
+    model = ScriptedModel(tool_call("delete_records", {}), AIMessage("I can't do that, but I can answer questions."))
+    use_model(monkeypatch, model)
+
+    events = await collect(service, "Delete my data.")
+
+    assert model.calls[1][-1].content == "Error: there is no tool named 'delete_records'."
+    assert events[-1]["answer"] == "I can't do that, but I can answer questions."

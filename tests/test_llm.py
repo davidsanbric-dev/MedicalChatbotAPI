@@ -1,0 +1,39 @@
+"""The helpers that read what a provider sent back, whichever provider answered."""
+
+from types import SimpleNamespace
+
+import pytest
+from langchain_core.messages import AIMessage
+
+from app.core.llm import model_name_of, text_of
+
+
+@pytest.mark.parametrize(
+    ("content", "text"),
+    [
+        ("Plain text.", "Plain text."),
+        ([{"type": "text", "text": "Part one, "}, {"type": "text", "text": "part two."}], "Part one, part two."),
+        ([{"type": "thinking", "thinking": "hidden"}, {"type": "text", "text": "Shown."}], "Shown."),
+        (["Plain ", "parts."], "Plain parts."),
+        ([], ""),
+    ],
+)
+def test_text_of_joins_the_text_parts_and_skips_the_rest(content, text):
+    assert text_of(content) == text
+
+
+@pytest.mark.parametrize(
+    ("metadata", "name"),
+    [
+        ({"model_name": "nvidia/nemotron-3-ultra", "model": "ignored"}, "nvidia/nemotron-3-ultra"),
+        ({"model": "gemini-2.5-flash"}, "gemini-2.5-flash"),
+        ({}, "unknown"),
+    ],
+)
+def test_model_name_of_reads_the_model_that_actually_answered(metadata, name):
+    assert model_name_of(AIMessage("Hi", response_metadata=metadata)) == name
+
+
+def test_model_name_of_something_without_metadata_is_unknown():
+    assert model_name_of(SimpleNamespace(content="Hi")) == "unknown"
+    assert model_name_of(SimpleNamespace(response_metadata=None)) == "unknown"

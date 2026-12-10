@@ -97,3 +97,19 @@ def test_chat_rate_limit_returns_429_with_retry_after():
     blocked = client.post("/chat/")
     assert blocked.status_code == 429
     assert blocked.json() == {"detail": "global"}
+
+
+def test_idle_clients_are_forgotten_every_sweep_every_requests():
+    clock = FakeClock()
+    per_minute = SlidingWindowLimiter(10, 60, "per client", clock=clock)
+    limit_chat = ChatRateLimit(per_client=[per_minute], global_limit=SlidingWindowLimiter(100, 86400, "global", clock=clock))
+    limit_chat.SWEEP_EVERY = 3
+
+    limit_chat._record(limit_chat._checks_for("1.1.1.1"))
+    clock.now += 61  # 1.1.1.1 is now idle for the per-minute window
+    limit_chat._record(limit_chat._checks_for("2.2.2.2"))
+    assert set(per_minute._hits) == {"1.1.1.1", "2.2.2.2"}  # no sweep yet: 2 requests
+
+    limit_chat._record(limit_chat._checks_for("2.2.2.2"))  # the 3rd request sweeps
+
+    assert set(per_minute._hits) == {"2.2.2.2"}
