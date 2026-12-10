@@ -59,7 +59,7 @@ docs/
 docker-compose*.yml
 .dockerignore
 
-# Development files
+# Development files and tests
 debug_*.py
 test_*.py
 tests/
@@ -68,6 +68,3 @@ tests/
 scraped/
 tmp/
 temp/
-
-# Tests (dev only)
-tests
