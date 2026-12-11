@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import AIMessage
 
+from app.core import llm
+from app.core.config import LLM_TEMPERATURE
 from app.core.llm import model_name_of, text_of
 
 
@@ -37,3 +39,8 @@ def test_model_name_of_reads_the_model_that_actually_answered(metadata, name):
 def test_model_name_of_something_without_metadata_is_unknown():
     assert model_name_of(SimpleNamespace(content="Hi")) == "unknown"
     assert model_name_of(SimpleNamespace(response_metadata=None)) == "unknown"
+
+
+def test_every_provider_answers_at_the_configured_temperature():
+    providers = [llm.gemini_llm, *([llm.openrouter_llm] if llm.openrouter_llm else [])]
+    assert [provider.temperature for provider in providers] == [LLM_TEMPERATURE] * len(providers)

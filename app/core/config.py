@@ -11,6 +11,11 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 # --- Database ---
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+# --- Generation, for every provider ---
+# 0 makes the model pick its most likely next word: answers keep closer to the passages, and
+# evaluation runs repeat. Unset, OpenRouter samples at 1.0 and Gemini at 0.7.
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0"))
+
 # --- Gemini (fallback provider) ---
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")

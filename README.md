@@ -198,6 +198,7 @@ Settings come from environment variables; [`.env.example`](.env.example) lists t
 | `OPENROUTER_API_KEY` | none | Primary LLM provider; without it, Gemini answers alone |
 | `OPENROUTER_MODEL` | `nvidia/nemotron-3-ultra-550b-a55b:free` | Must exist on [openrouter.ai/models](https://openrouter.ai/models). Free (`:free`) variants come and go and share a daily request cap; whenever one fails, Gemini answers |
 | `OPENROUTER_REASONING_EFFORT` | `none` | How long the model thinks before answering. With `none`, a turn takes about 3 s instead of 7–14 s; the passages already hold the answer |
+| `LLM_TEMPERATURE` | `0` | Sampling temperature for every provider. `0` keeps answers closest to the passages and makes evaluation runs repeatable |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | none, `gemini-2.5-flash` | Fallback provider, used whenever an OpenRouter call fails |
 | `CHAT_RATE_LIMIT_PER_MINUTE`, `CHAT_RATE_LIMIT_PER_DAY` | `6`, `60` | Per-client chat limits (`0` disables) |
 | `CHAT_GLOBAL_LIMIT_PER_DAY` | `500` | Chat limit across all clients, which bounds LLM spend |

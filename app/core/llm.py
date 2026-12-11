@@ -14,6 +14,7 @@ from langchain_openai import ChatOpenAI
 from app.core.config import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    LLM_TEMPERATURE,
     OPENROUTER_API_KEY,
     OPENROUTER_BASE_URL,
     OPENROUTER_MODEL,
@@ -24,6 +25,7 @@ from app.core.config import (
 gemini_llm = ChatGoogleGenerativeAI(
     model=GEMINI_MODEL,
     google_api_key=GEMINI_API_KEY,
+    temperature=LLM_TEMPERATURE,
 )
 
 # OpenRouter (OpenAI-compatible) is the default/primary provider when configured.
@@ -36,6 +38,7 @@ if OPENROUTER_API_KEY:
         model=OPENROUTER_MODEL,
         api_key=OPENROUTER_API_KEY,
         base_url=OPENROUTER_BASE_URL,
+        temperature=LLM_TEMPERATURE,
         max_retries=0,
         extra_body={"reasoning": {"effort": OPENROUTER_REASONING_EFFORT}},
     )
