@@ -236,7 +236,7 @@ I'm **David Sanabria**, a full-stack developer. I built this pipeline end to end
 - **Want to contribute?** Issues and pull requests are welcome. Run `make test` and `make lint` first, and include the `make eval-retrieval` numbers with retrieval changes. Good places to start:
   - everyday wording that retrieval still misses, such as "chest cold" for bronchitis: hybrid keyword and vector search, or query expansion;
   - a shared store such as Redis for the rate-limit counters, so the API can run as several replicas;
-  - moving the classic chat's memory from LangChain's `RunnableWithMessageHistory`, which is marked for deprecation, to LangGraph persistence.
+  - letting a person answer a handoff inside the conversation: with LangGraph's `interrupt()` and persistence, the visitor's session would pause until the reply arrives, then resume.
 
 **Reach me:**
 
