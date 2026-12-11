@@ -61,11 +61,11 @@ async def test_a_turn_reports_each_stage_then_the_answer(chat_histories):
         return "acne treatment"
 
     async def stream_answer(request, context):
-        assert context == "First passage.\n\nSecond passage."
+        assert context == "[1] (Acne) First passage.\n\n[2] (Acne) Second passage."
         yield {"token": "Use "}
         yield {"answer": "Use retinoids."}
 
-    passages = [Passage("First passage.", 0.9, 3.0), Passage("Second passage.", 0.8, 1.0)]
+    passages = [Passage("First passage.", 0.9, 3.0, "Acne"), Passage("Second passage.", 0.8, 1.0, "Acne")]
     service = chat_service(chat_histories, passages, rephrase, stream_answer)
 
     events = await collect(service, ChatRequest(query="How is acne treated?", session_id="s"))

@@ -95,7 +95,7 @@ Each layer imports only from the layers below it in this table:
 | `list_conditions` | The conditions the knowledge base covers. Also sent whole to the frontend as a `conditions` event, which lists them under the answer; the model only introduces the list |
 | `request_human_handoff` | Opens a `handoff_requests` row (urgency `routine`, `urgent` or `emergency`), the stand-in for a CRM or help-desk ticket |
 
-**Guardrails.** Emergency wording in English or Spanish (chest pain, can't breathe, suicide…) escalates before the model is asked, so a model mistake cannot miss it, and the fixed safety advice comes back in the same language. Tool arguments are validated by their schemas, and a failing tool returns an error the model can react to instead of ending the turn. The prompt forbids diagnoses, prescriptions and dosages. Tests with a scripted model are in [`tests/test_agent.py`](tests/test_agent.py).
+**Guardrails.** Emergency wording in English or Spanish (chest pain, can't breathe, suicide…) escalates before the model is asked, so a model mistake cannot miss it, and the fixed safety advice comes back in the same language. Tool arguments are validated by their schemas, and a failing tool returns an error the model can react to instead of ending the turn. The agent and the classic chat share one set of grounding rules ([`app/core/prompts.py`](app/core/prompts.py)): answer only from the passages, add no treatment, drug name or advice they don't state, say what the knowledge base doesn't cover, and never diagnose, prescribe or give dosages. The rules come again right next to the passages, and every provider runs at temperature 0. Tests with a scripted model are in [`tests/test_agent.py`](tests/test_agent.py).
 
 <details>
 <summary><b>From the 3D walkthrough to the code</b></summary>
@@ -113,7 +113,7 @@ Each layer imports only from the layers below it in this table:
 
 ![Retrieval: the question, rephrased with the conversation so far, is embedded with bge-small-en-v1.5; pgvector returns the 20 nearest of 565 passages by cosine; a cross-encoder re-scores each pair, and at most 5 scoring above −3.0 reach the LLM, which streams the answer over SSE.](docs/images/rag_pipeline.webp)
 
-Vector similarity alone is not trusted. The 20 nearest passages by cosine are re-scored by a cross-encoder, and at most 5 that score above −3.0 are kept, so off-topic questions normally retrieve nothing. The agent's search tool runs these steps on a query the model writes; the classic chat (`/chat`) always runs all four steps and shows them as progress stages.
+Vector similarity alone is not trusted. The 20 nearest passages by cosine are re-scored by a cross-encoder, and at most 5 that score above −3.0 are kept, so off-topic questions normally retrieve nothing. The agent's search tool runs these steps on a query the model writes; the classic chat (`/chat`) always runs all four steps and shows them as progress stages. Either way, the passages reach the model numbered and labelled with their condition, so one about another condition can't pass for the visitor's.
 
 <details>
 <summary><b>From the walkthrough's Classic RAG tab to the code</b></summary>
