@@ -14,7 +14,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 
-from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain_core.messages import AIMessage, HumanMessage
 
 from app.core.llm import llm, model_name_of, text_of, unwrap_json_answer
 from app.core.prompts import ANSWER_PROMPT, REPHRASE_PROMPT, answer_context
@@ -32,13 +32,7 @@ class ChatService(ConversationService[ChatEvent, ChatResponse]):
         super().__init__(chat_history_repository)
         self.retrieval_service = retrieval_service
         self._rephrase_chain = REPHRASE_PROMPT | llm
-        # Loads the session's history into the prompt, and saves the new turn once answered.
-        self._answer_chain = RunnableWithMessageHistory(
-            ANSWER_PROMPT | llm,
-            self.chat_history,
-            input_messages_key="input",
-            history_messages_key="conversation_history",
-        )
+        self._answer_chain = ANSWER_PROMPT | llm
 
     async def stream(self, request: ChatRequest) -> AsyncIterator[ChatEvent]:
         yield {"stage": "rephrasing"}
@@ -69,17 +63,24 @@ class ChatService(ConversationService[ChatEvent, ChatResponse]):
 
     async def _stream_answer(self, request: ChatRequest, context: str) -> AsyncIterator[ChatEvent]:
         """The answer token by token, then whole; saving the turn to the session's history."""
+        chat_history = self.chat_history(request.session_id)
+        history = await chat_history.aget_messages()
         parts: list[str] = []
         model = "unknown"
-        config = {"configurable": {"session_id": request.session_id}}
-        async for chunk in self._answer_chain.astream({"input": request.query, "context": context}, config=config):
+        async for chunk in self._answer_chain.astream(
+            {"conversation_history": history, "input": request.query, "context": context}
+        ):
             if (name := model_name_of(chunk)) != "unknown":
                 model = name
             if token := text_of(chunk.content):
                 parts.append(token)
                 yield {"token": token}
         logger.info("Answer generated [model=%s]", model)
-        yield {"answer": unwrap_json_answer("".join(parts))}
+        # Saved only once the answer is complete, as the model wrote it: a stream that fails
+        # or is stopped leaves the history as it was.
+        answer = "".join(parts)
+        await chat_history.aadd_messages([HumanMessage(request.query), AIMessage(answer)])
+        yield {"answer": unwrap_json_answer(answer)}
 
     def _new_response(self) -> ChatResponse:
         return ChatResponse(response="")
