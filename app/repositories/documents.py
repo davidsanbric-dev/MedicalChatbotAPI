@@ -49,3 +49,13 @@ class DocumentRepository(BaseRepository):
             .group_by(ProcessedData.condition_name)
         )
         return dict(self._rows(query))
+
+    def contents_of(self, condition: str) -> list[str]:
+        """The text of every passage from one condition's page (used by the grounding evaluation
+        to check its cases against what the page really says)."""
+        query = (
+            select(Document.content)
+            .join(ProcessedData, Document.processed_data_id == ProcessedData.id)
+            .where(ProcessedData.condition_name == condition)
+        )
+        return self._scalars(query)

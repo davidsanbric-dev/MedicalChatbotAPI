@@ -1,4 +1,4 @@
-.PHONY: help install test lint db-up db-down api eval-retrieval eval-agent docker-up docker-down
+.PHONY: help install test lint db-up db-down api eval-retrieval eval-agent eval-grounding docker-up docker-down
 
 # Load variables from .env (POSTGRES_*, API_PORT, GEMINI_API_KEY, ...)
 ifneq (,$(wildcard .env))
@@ -16,6 +16,8 @@ help:
 	@echo "  api         Run the API locally with uv + uvicorn (auto-reload)"
 	@echo "  eval-retrieval  Score retrieval on evals/retrieval_cases.jsonl (local DB, no LLM)"
 	@echo "  eval-agent  Check the agent's tool choices on evals/agent_cases.jsonl (local DB + LLM)"
+	@echo "  eval-grounding  Check answers say only what the knowledge base says (local DB + LLM;"
+	@echo "              ARGS=\"--mode chat\" for the classic chat, OPENROUTER_MODEL=<id> for another model)"
 	@echo "  docker-up   Build and start the full stack (postgres + api) in Docker"
 	@echo "  docker-down Stop and remove the full stack"
 
@@ -50,6 +52,9 @@ eval-retrieval: db-up
 
 eval-agent: db-up
 	@DATABASE_URL=$(LOCAL_DATABASE_URL) uv run python -m evals.agent
+
+eval-grounding: db-up
+	@DATABASE_URL=$(LOCAL_DATABASE_URL) uv run python -m evals.grounding $(ARGS)
 
 docker-up:
 	docker compose up -d --build

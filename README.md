@@ -131,7 +131,7 @@ Memory is one `chat_history` row per session (`ChatHistoryRepository` in [`app/r
 
 ## Evaluation
 
-Two offline evaluations measure what the pipeline does, rather than how it looks in a demo. Results are committed in [`evals/results/`](evals/results/), and the website charts them on its [API page](https://medicalchatbot.demos.davieldev.com/api#evaluation) from the JSON files written next to each report.
+Three evaluations measure what the pipeline does, rather than how it looks in a demo. Results are committed in [`evals/results/`](evals/results/), and the website charts the agent and retrieval ones on its [API page](https://medicalchatbot.demos.davieldev.com/api#evaluation) from the JSON files written next to each report.
 
 **Agent tool choice** (`make eval-agent`; local database plus the LLM keys). 16 messages in English and Spanish, each labelled with the action expected: search, list the conditions, hand off to a human, answer directly, or trip the emergency guardrail. On the default free model the agent chose correctly in 16 of 16, with no unnecessary handoffs, in all three runs so far ([report](evals/results/agent.md)). Turn times depend on the free tier: a median of 5.5 s in the first run, 14 s in the second after a day of requests, and 4.4 s in the latest (2026-11-21). The run deletes the sessions and handoff requests it creates.
 
@@ -147,6 +147,8 @@ Two offline evaluations measure what the pipeline does, rather than how it looks
 - **The re-ranker barely reorders now, but it is what lets the pipeline stay silent.** Cosine similarity always returns 20 neighbours; the cross-encoder's scores are what the threshold cuts on.
 - **The evaluation caught a silent embedding mismatch.** On an older local copy, embedded before the worker used the API's question model (worker `5363e29`), vector search alone found the right condition for only 72% of questions and the re-ranker had to rescue it (88%). Re-embedding with the same model as the questions brought vector search to 100%. If a deployment's passages predate that commit, run the worker with `--reembed`.
 - The report lists the questions that still go wrong: 6 real ones, mostly everyday wording such as "chest cold" for bronchitis, and one uncovered question (appendicitis) that matches other "-itis" conditions.
+
+**Grounding** (`make eval-grounding`; local database plus the LLM keys, about two model calls per case). Retrieval can find the right page and the answer can still go beyond it: asked how GERD is treated, a model listed proton-pump inhibitors and surgery, which the page never mentions. 9 questions in English and Spanish ask about conditions whose pages say less than models know. Each lists what models tend to add but the page doesn't say (drug names, procedures, dosages), and some list what a faithful answer must keep. Every case is checked against its condition's passages before the run, so it can only fail an answer for going beyond the knowledge base. It runs the agent by default (`ARGS="--mode chat"` for the classic chat); run it once per model to compare them (`OPENROUTER_MODEL=<id>`, or `OPENROUTER_API_KEY=` for Gemini alone).
 
 ## Tech stack
 
@@ -234,7 +236,7 @@ I'm **David Sanabria**, a full-stack developer. I built this pipeline end to end
 
 - **Hiring?** I'm open to remote roles building AI agents, RAG and LLM features, Python and FastAPI backends, or data pipelines.
 - **Have a project?** I can build an assistant grounded in your own documents, with evaluations that show how well it works and a handoff path to your team.
-- **Want to contribute?** Issues and pull requests are welcome. Run `make test` and `make lint` first, and include the `make eval-retrieval` numbers with retrieval changes. Good places to start:
+- **Want to contribute?** Issues and pull requests are welcome. Run `make test` and `make lint` first, and include the `make eval-retrieval` numbers with retrieval changes, and the `make eval-grounding` results with prompt changes. Good places to start:
   - everyday wording that retrieval still misses, such as "chest cold" for bronchitis: hybrid keyword and vector search, or query expansion;
   - a shared store such as Redis for the rate-limit counters, so the API can run as several replicas;
   - letting a person answer a handoff inside the conversation: with LangGraph's `interrupt()` and persistence, the visitor's session would pause until the reply arrives, then resume.
