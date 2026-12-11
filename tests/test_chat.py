@@ -199,7 +199,7 @@ async def test_the_answer_streams_token_by_token_then_whole_and_is_saved(monkeyp
     assert events[-1] == {"answer": "Rest helps."}  # the JSON wrapper some models add is removed
     question, answer = messages_from_dict(chat_histories.histories["s"])  # read back as the next turn will
     assert isinstance(question, HumanMessage) and question.content == "How is a cold treated?"
-    assert isinstance(answer, AIMessage) and answer.content == '{"response": "Rest helps."}'
+    assert isinstance(answer, AIMessage) and answer.content == "Rest helps."  # saved as shown, without the wrapper
 
 
 @pytest.mark.anyio

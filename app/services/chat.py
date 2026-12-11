@@ -76,11 +76,12 @@ class ChatService(ConversationService[ChatEvent, ChatResponse]):
                 parts.append(token)
                 yield {"token": token}
         logger.info("Answer generated [model=%s]", model)
-        # Saved only once the answer is complete, as the model wrote it: a stream that fails
-        # or is stopped leaves the history as it was.
-        answer = "".join(parts)
+        # Saved as shown, like the agent's answers, so a JSON wrapper never reaches the history
+        # the next turn reads. Only once the answer is complete: a stream that fails or is
+        # stopped leaves the history as it was.
+        answer = unwrap_json_answer("".join(parts).strip())
         await chat_history.aadd_messages([HumanMessage(request.query), AIMessage(answer)])
-        yield {"answer": unwrap_json_answer(answer)}
+        yield {"answer": answer}
 
     def _new_response(self) -> ChatResponse:
         return ChatResponse(response="")
