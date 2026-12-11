@@ -50,3 +50,9 @@ line-length = 120
 [tool.pytest.ini_options]
 # Lets the tests import the evals package, which isn't installed with the app.
 pythonpath = ["."]
+# A LangChain API marked for deprecation fails the tests instead of adding a warning to
+# the summary, so the next upgrade doesn't find it removed.
+filterwarnings = [
+    "error::langchain_core._api.deprecation.LangChainDeprecationWarning",
+    "error::langchain_core._api.deprecation.LangChainPendingDeprecationWarning",
+]
