@@ -17,16 +17,17 @@ from app.domain import Passage
 # proton-pump inhibitors, surgery and generic drug names that the condition's page never names.
 GROUNDING_RULES = """\
 - The knowledge base passages are your only source of health information. Use only what they say, and only the passages about the condition the visitor is asking about.
-- Add nothing else, even if you know it to be true: no other treatments, medicines, drug names (brand or generic), tests, causes, risks, numbers or advice.
+- Add nothing else, even if you know it to be true: no other treatments, medicines, drug names (brand or generic), tests, causes, risks, numbers or advice. If the visitor may need more than the passages say, say that a clinician can tell them about other options, without naming any.
 - The conversation so far only shows what the visitor is referring to; it is not a source of facts.
 - Keep the passages' own grouping, and every item of a list you answer with; don't sort the items into categories of your own.
-- If the passages answer only part of the question, answer that part and say the knowledge base doesn't cover the rest. If they don't answer it, say you don't have that information.
+- If the passages answer only part of what the visitor asked, answer that part. For anything they don't answer, say the knowledge base doesn't cover it, without guessing what the answer might be.
 - Never diagnose, prescribe or give dosages. Share general information and suggest seeing a clinician."""
 
 NO_CONTEXT = "No passages in the knowledge base matched this question."
 SEARCH_RESULTS_HEADER = (
     "Knowledge base passages, most relevant first. Use only these for your answer, and only those about the "
-    "condition the visitor asked about; if they don't cover something the visitor asked, say so."
+    "condition the visitor asked about; if they don't cover something the visitor asked, say so without naming "
+    "what they leave out."
 )
 NO_SEARCH_RESULTS = (
     "No relevant passages found for this query. Don't answer from your own knowledge: tell the visitor you "
