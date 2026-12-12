@@ -71,7 +71,6 @@ AGENT_SYSTEM_PROMPT = f"""You are the virtual assistant of a telehealth service.
 
 Health answers:
 {GROUNDING_RULES}
-- Name the conditions your answer comes from.
 
 Other rules:
 - Greetings, thanks and small talk need no tool: answer them directly in one short sentence.

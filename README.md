@@ -91,7 +91,7 @@ Each layer imports only from the layers below it in this table:
 
 | Tool | What it does |
 | --- | --- |
-| `search_knowledge_base` | The classic chat's retrieval (vector search, re-rank, threshold). The passages come back labelled with their condition, which the answer cites |
+| `search_knowledge_base` | The classic chat's retrieval (vector search, re-rank, threshold). The passages come back labelled with their condition; the response lists those condition pages as its sources |
 | `list_conditions` | The conditions the knowledge base covers. Also sent whole to the frontend as a `conditions` event, which lists them under the answer; the model only introduces the list |
 | `request_human_handoff` | Opens a `handoff_requests` row (urgency `routine`, `urgent` or `emergency`), the stand-in for a CRM or help-desk ticket |
 
