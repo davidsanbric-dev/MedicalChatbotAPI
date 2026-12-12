@@ -113,7 +113,7 @@ Each layer imports only from the layers below it in this table:
 
 ![Retrieval: the question, rephrased with the conversation so far, is embedded with bge-small-en-v1.5; pgvector returns the 20 nearest of 565 passages by cosine; a cross-encoder re-scores each pair, and at most 5 scoring above −3.0 reach the LLM, which streams the answer over SSE.](docs/images/rag_pipeline.webp)
 
-Vector similarity alone is not trusted. The 20 nearest passages by cosine are re-scored by a cross-encoder, and at most 5 that score above −3.0 are kept, so off-topic questions normally retrieve nothing. The agent's search tool runs these steps on a query the model writes; the classic chat (`/chat`) always runs all four steps and shows them as progress stages. Either way, the passages reach the model numbered and labelled with their condition, so one about another condition can't pass for the visitor's.
+Vector similarity alone is not trusted. The 20 nearest passages by cosine are re-scored by a cross-encoder, and at most 5 that score above −3.0 are kept, so off-topic questions normally retrieve nothing. The agent's search tool runs these steps on a query the model writes; the classic chat (`/chat`) always runs all four steps and shows them as progress stages. Either way, the passages reach the model labelled with their condition, so one about another condition can't pass for the visitor's.
 
 <details>
 <summary><b>From the walkthrough's Classic RAG tab to the code</b></summary>

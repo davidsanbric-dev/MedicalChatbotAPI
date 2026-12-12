@@ -2,8 +2,8 @@
 then answer it from the passages), the agent's system prompt (app/services/agent.py), and
 how passages are written into each.
 
-The chat and the agent answer from the same evidence, written the same way: numbered passages
-labelled with their condition. Both system prompts carry GROUNDING_RULES, and the passages
+The chat and the agent answer from the same evidence, written the same way: passages labelled
+with their condition. Both system prompts carry GROUNDING_RULES, and the passages
 come with a reminder of them: in the agent's tool result, and right after the passages in the
 chat's system message. `make eval-grounding` checks the answers this produces.
 """
@@ -78,22 +78,20 @@ Other rules:
 - Reply in the language of the visitor's last message, clearly and briefly (a few sentences or a short list)."""
 
 
-def numbered_passages(passages: list[Passage]) -> str:
-    """Passages as both prompts show them: numbered, best first, each labelled with its condition,
-    so a passage about another condition can't pass for one about the visitor's."""
-    return "\n\n".join(
-        f"[{number}] ({passage.condition or 'unknown condition'}) {passage.content}"
-        for number, passage in enumerate(passages, 1)
-    )
+def labelled_passages(passages: list[Passage]) -> str:
+    """Passages as both prompts show them: best first, each labelled with its condition, so a
+    passage about another condition can't pass for one about the visitor's. Not numbered: some
+    models copy the numbers into the answer as "[1]" citations the visitor can't use."""
+    return "\n\n".join(f"({passage.condition or 'unknown condition'}) {passage.content}" for passage in passages)
 
 
 def answer_context(passages: list[Passage]) -> str:
     """The {context} of ANSWER_PROMPT."""
-    return numbered_passages(passages) or NO_CONTEXT
+    return labelled_passages(passages) or NO_CONTEXT
 
 
 def search_results(passages: list[Passage]) -> str:
     """The agent's search_knowledge_base result: the passages, after a reminder to answer only from them."""
     if not passages:
         return NO_SEARCH_RESULTS
-    return f"{SEARCH_RESULTS_HEADER}\n\n{numbered_passages(passages)}"
+    return f"{SEARCH_RESULTS_HEADER}\n\n{labelled_passages(passages)}"

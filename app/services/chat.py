@@ -16,7 +16,7 @@ from collections.abc import AsyncIterator
 
 from langchain_core.messages import AIMessage, HumanMessage
 
-from app.core.llm import llm, model_name_of, text_of, unwrap_json_answer
+from app.core.llm import final_answer, llm, model_name_of, text_of
 from app.core.prompts import ANSWER_PROMPT, REPHRASE_PROMPT, answer_context
 from app.domain import Passage
 from app.repositories import ChatHistoryRepository
@@ -79,7 +79,7 @@ class ChatService(ConversationService[ChatEvent, ChatResponse]):
         # Saved as shown, like the agent's answers, so a JSON wrapper never reaches the history
         # the next turn reads. Only once the answer is complete: a stream that fails or is
         # stopped leaves the history as it was.
-        answer = unwrap_json_answer("".join(parts).strip())
+        answer = final_answer("".join(parts))
         await chat_history.aadd_messages([HumanMessage(request.query), AIMessage(answer)])
         yield {"answer": answer}
 

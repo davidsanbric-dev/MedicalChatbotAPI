@@ -42,7 +42,7 @@ from dataclasses import asdict
 
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage, HumanMessage, SystemMessage
 
-from app.core.llm import model_name_of, text_of, unwrap_json_answer, with_tools
+from app.core.llm import final_answer, model_name_of, text_of, with_tools
 from app.core.prompts import AGENT_SYSTEM_PROMPT
 from app.domain import Handoff, Turn, emergency_advice, is_emergency
 from app.repositories import ChatHistoryRepository, HandoffRepository
@@ -118,7 +118,7 @@ class AgentService(ConversationService[AgentEvent, AgentResponse]):
                     yield {"token": token}
             messages.append(response)
             if not response.tool_calls:
-                turn.answer = unwrap_json_answer(text_of(response.content).strip())
+                turn.answer = final_answer(text_of(response.content))
                 logger.info("Agent answered after %d step(s) [model=%s]", step, model_used)
                 return
             for call in response.tool_calls:

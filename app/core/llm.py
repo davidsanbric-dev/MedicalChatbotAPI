@@ -4,6 +4,7 @@ See "Provider failover" in https://medicalchatbot.demos.davieldev.com/api#notes
 """
 
 import json
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -100,6 +101,16 @@ def unwrap_json_answer(text: str) -> str:
     if isinstance(parsed, dict):
         return parsed.get("response") or parsed.get("content") or parsed.get("detail") or text
     return text
+
+
+# "[1]", "[2, 3]" or "[1-2]": a citation of passage numbers the visitor never sees.
+_CITATION_MARKER = re.compile(r"[ \t]*\[\d+(?:\s*[,\u2013-]\s*\d+)*\]")
+
+
+def final_answer(raw: str) -> str:
+    """The answer as the visitor gets it and the history keeps it: without a JSON wrapper, and
+    without "[1]"-style citation markers, whatever the model wrote."""
+    return _CITATION_MARKER.sub("", unwrap_json_answer(raw.strip())).strip()
 
 
 def model_name_of(message) -> str:

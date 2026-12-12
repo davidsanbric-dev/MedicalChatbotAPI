@@ -10,17 +10,17 @@ GERD = Passage("Options for treatment may include:\n- Antacids", 0.8, 7.2, "Acid
 ORPHAN = Passage("A passage whose page is gone.", 0.5, 1.0)
 
 
-def test_passages_are_numbered_and_labelled_with_their_condition():
-    assert prompts.numbered_passages([GERD, ORPHAN]) == (
-        "[1] (Acid reflux & GERD) Options for treatment may include:\n- Antacids\n\n"
-        "[2] (unknown condition) A passage whose page is gone."
+def test_passages_are_labelled_with_their_condition_but_not_numbered():
+    assert prompts.labelled_passages([GERD, ORPHAN]) == (
+        "(Acid reflux & GERD) Options for treatment may include:\n- Antacids\n\n"
+        "(unknown condition) A passage whose page is gone."
     )
 
 
 def test_the_chat_and_the_agent_read_the_same_passages():
-    numbered = prompts.numbered_passages([GERD])
-    assert prompts.answer_context([GERD]) == numbered
-    assert prompts.search_results([GERD]) == f"{prompts.SEARCH_RESULTS_HEADER}\n\n{numbered}"
+    labelled = prompts.labelled_passages([GERD])
+    assert prompts.answer_context([GERD]) == labelled
+    assert prompts.search_results([GERD]) == f"{prompts.SEARCH_RESULTS_HEADER}\n\n{labelled}"
 
 
 def test_without_passages_both_say_so_and_the_agent_is_told_not_to_improvise():
@@ -44,6 +44,6 @@ def test_the_chat_reads_the_visitors_own_words_last_and_the_rules_around_the_pas
 
     # Models answering without reasoning reply in the language of what they read last.
     assert rest == [*history, HumanMessage("¿Y el tratamiento?")]
-    order = [prompts.GROUNDING_RULES, "[1] (Acid reflux & GERD) Options", "Use only these passages", "Respond in English by default"]
+    order = [prompts.GROUNDING_RULES, "(Acid reflux & GERD) Options", "Use only these passages", "Respond in English by default"]
     positions = [system.content.index(part) for part in order]
     assert positions == sorted(positions)

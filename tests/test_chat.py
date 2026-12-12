@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from app.core import prompts
 from app.core.exceptions import GENERIC_MESSAGE, RetrievalError
-from app.core.llm import unwrap_json_answer
+from app.core.llm import final_answer, unwrap_json_answer
 from app.dependencies import get_chat_service, get_insights_service
 from app.domain import Passage
 from app.main import app
@@ -43,6 +43,15 @@ def test_unwrap_json_answer():
     assert unwrap_json_answer("42") == "42"
 
 
+def test_the_final_answer_loses_citation_markers_the_visitor_cant_use():
+    assert final_answer("GERD occurs more than twice a week [1]. It can progress [2, 3].") == (
+        "GERD occurs more than twice a week. It can progress."
+    )
+    assert final_answer('{"response": "Antacids help [1-2]."}') == "Antacids help."
+    assert final_answer("- Antacids [1]\n- H2 blockers [2]") == "- Antacids\n- H2 blockers"
+    assert final_answer("Take it more than twice a week.") == "Take it more than twice a week."
+
+
 def chat_service(chat_histories, passages, rephrase, stream_answer):
     """A ChatService with fixed passages, and the two LLM steps replaced."""
     service = ChatService(StubRetrievalService(passages), chat_histories)
@@ -61,7 +70,7 @@ async def test_a_turn_reports_each_stage_then_the_answer(chat_histories):
         return "acne treatment"
 
     async def stream_answer(request, context):
-        assert context == "[1] (Acne) First passage.\n\n[2] (Acne) Second passage."
+        assert context == "(Acne) First passage.\n\n(Acne) Second passage."
         yield {"token": "Use "}
         yield {"answer": "Use retinoids."}
 
