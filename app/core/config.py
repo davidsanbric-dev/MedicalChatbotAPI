@@ -19,6 +19,9 @@ LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0"))
 # --- Gemini (fallback provider) ---
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# Tokens Gemini may spend thinking before it answers; 0 turns thinking off, like OpenRouter's
+# "none" below: the passages already hold the answer, and the fallback stays as quick.
+GEMINI_THINKING_BUDGET = int(os.getenv("GEMINI_THINKING_BUDGET", "0"))
 
 # --- OpenRouter (default/primary provider, OpenAI-compatible) ---
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")

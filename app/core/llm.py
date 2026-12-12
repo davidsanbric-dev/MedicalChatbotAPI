@@ -5,7 +5,10 @@ See "Provider failover" in https://medicalchatbot.demos.davieldev.com/api#notes
 
 import json
 from collections.abc import Sequence
+from typing import Any
 
+from google.ai.generativelanguage_v1beta.types import GenerateContentRequest
+from langchain_core.messages import BaseMessage
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -14,6 +17,7 @@ from langchain_openai import ChatOpenAI
 from app.core.config import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    GEMINI_THINKING_BUDGET,
     LLM_TEMPERATURE,
     OPENROUTER_API_KEY,
     OPENROUTER_BASE_URL,
@@ -21,11 +25,32 @@ from app.core.config import (
     OPENROUTER_REASONING_EFFORT,
 )
 
+# Gemini only accepts a tool call sent back to it if the call carries the "thought signature" it
+# was returned with. This langchain-google-genai, the last release for langchain-core 0.3, drops
+# signatures, and a call the OpenRouter model made never had one; without it, every agent turn
+# that searches fails on Gemini with a 400. Google's documented placeholder for unsigned calls
+# lets them through.
+UNSIGNED_TOOL_CALL = b"skip_thought_signature_validator"
+
+
+class SignedToolCallsGemini(ChatGoogleGenerativeAI):
+    """Gemini, sending back every earlier tool call in the conversation with a thought signature."""
+
+    def _prepare_request(self, messages: list[BaseMessage], **kwargs: Any) -> GenerateContentRequest:
+        request = super()._prepare_request(messages, **kwargs)
+        for content in request.contents:
+            for part in content.parts:
+                if part.function_call.name and not part.thought_signature:
+                    part.thought_signature = UNSIGNED_TOOL_CALL
+        return request
+
+
 # Gemini acts as the fallback provider.
-gemini_llm = ChatGoogleGenerativeAI(
+gemini_llm = SignedToolCallsGemini(
     model=GEMINI_MODEL,
     google_api_key=GEMINI_API_KEY,
     temperature=LLM_TEMPERATURE,
+    thinking_budget=GEMINI_THINKING_BUDGET,
 )
 
 # OpenRouter (OpenAI-compatible) is the default/primary provider when configured.

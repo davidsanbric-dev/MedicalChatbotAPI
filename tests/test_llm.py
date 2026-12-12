@@ -3,10 +3,10 @@
 from types import SimpleNamespace
 
 import pytest
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.core import llm
-from app.core.config import LLM_TEMPERATURE
+from app.core.config import GEMINI_THINKING_BUDGET, LLM_TEMPERATURE
 from app.core.llm import model_name_of, text_of
 
 
@@ -44,3 +44,22 @@ def test_model_name_of_something_without_metadata_is_unknown():
 def test_every_provider_answers_at_the_configured_temperature():
     providers = [llm.gemini_llm, *([llm.openrouter_llm] if llm.openrouter_llm else [])]
     assert [provider.temperature for provider in providers] == [LLM_TEMPERATURE] * len(providers)
+
+
+def test_gemini_gets_back_every_earlier_tool_call_signed():
+    # The call came from the OpenRouter model, or from Gemini with its signature dropped: either
+    # way Gemini answers 400 unless the call is signed (no request is sent here).
+    call = {"name": "search_knowledge_base", "args": {"query": "acne"}, "id": "call_abc123"}
+    messages = [
+        HumanMessage("How is acne treated?"),
+        AIMessage("", tool_calls=[call]),
+        ToolMessage("[1] (Acne) Retinoids treat acne.", tool_call_id="call_abc123", name="search_knowledge_base"),
+    ]
+
+    request = llm.gemini_llm._prepare_request(messages)
+
+    parts = [part for content in request.contents for part in content.parts]
+    signed = [part.thought_signature for part in parts if part.function_call.name]
+    assert signed == [llm.UNSIGNED_TOOL_CALL]
+    assert all(not part.thought_signature for part in parts if not part.function_call.name)
+    assert llm.gemini_llm.thinking_budget == GEMINI_THINKING_BUDGET
